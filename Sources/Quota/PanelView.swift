@@ -139,16 +139,16 @@ struct PanelView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L.text(store.metric == .cost ? "Total cost" : "Processed tokens")).font(.quota(11)).foregroundStyle(Color.muted)
                     Text(store.metric == .cost ? (summary.costQuality.unpricedShare >= 1 && summary.records > 0 ? L.text("Unpriced") : T3Format.money(summary.costUsd)) : T3Format.tokens(summary.totalTokens)).font(.quota(29, .medium)).monospacedDigit()
-                    Text(L.text("Last %d days", store.days) + (store.metric == .cost ? " · " + L.text("API estimate") : ""))
+                    Text((store.days == 0 ? L.text("All time") : L.text("Last %d days", store.days)) + (store.metric == .cost ? " · " + L.text("API estimate") : ""))
                         .font(.quota(10)).foregroundStyle(Color.muted)
                 }
                 Spacer()
                 HStack(spacing: 3) {
-                    ForEach([1, 7, 30, 90], id: \.self) { days in
+                    ForEach([1, 7, 30, 90, 0], id: \.self) { days in
                         Button { store.selectDays(days) } label: {
-                            Text(L.days(days)).font(.quota(10)).padding(.horizontal, 6).padding(.vertical, 4)
+                            Text(days == 0 ? L.text("All") : L.days(days)).font(.quota(10)).padding(.horizontal, 6).padding(.vertical, 4)
                                 .background(store.days == days ? Color(white: 0.12) : .clear, in: RoundedRectangle(cornerRadius: 3))
-                        }.accessibilityLabel(L.text("Last %d days", days))
+                        }.accessibilityLabel(days == 0 ? L.text("All time") : L.text("Last %d days", days))
                     }
                 }
             }

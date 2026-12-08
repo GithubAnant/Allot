@@ -52,7 +52,7 @@ export function summaryJSON(json:string) {
 }
 function decodeCache(root:any) {
  const files=[];
- if(!Number.isInteger(root.version)||root.version<4||root.version>15||!Array.isArray(root.models)||!Array.isArray(root.sessions))throw Error('Unsupported T3 usage cache');
+ if(!Number.isInteger(root.version)||root.version<4||root.version>18||!Array.isArray(root.models)||!Array.isArray(root.sessions))throw Error('Unsupported T3 usage cache');
  const speeds=['standard','fast','ultrafast'];
  for(const [path,file] of Object.entries(root.files??{})) {
   const records=[];let valid=true;

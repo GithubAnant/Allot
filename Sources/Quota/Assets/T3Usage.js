@@ -1,4 +1,4 @@
-// Extracted from T3 Code 60f70d98cdeb2c692db649b9ade3adf74dd62bf9; MIT license in T3-LICENSE.txt. Native I/O and SwiftUI replace the host and chart.
+// T3 Code usage logic, MIT; see T3-LICENSE.txt. Cache compatibility adapted through v18.
 var T3Usage = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -1519,14 +1519,13 @@ var T3Usage = (() => {
   // t3-source/cursorCache.ts
   var CURSOR_ACCOUNT_TTL_MS = 60 * 1e3;
   var REFETCH_OVERLAP_MS = 60 * 60 * 1e3;
-  var CURSOR_ACCOUNT_CACHE_VERSION = 1;
   var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
   function decodeCursorAccountCaches(document) {
     const caches = /* @__PURE__ */ new Map();
     if (typeof document !== "object" || document === null) return caches;
     const root = document;
     const strings = root.strings;
-    if (root.version !== CURSOR_ACCOUNT_CACHE_VERSION || !Array.isArray(strings) || !strings.every((value) => typeof value === "string") || typeof root.accounts !== "object" || root.accounts === null) {
+    if (root.version !== 1 && root.version !== 2 || !Array.isArray(strings) || !strings.every((value) => typeof value === "string") || typeof root.accounts !== "object" || root.accounts === null) {
       return caches;
     }
     const stringAt = (index) => typeof index === "number" ? strings[index] : void 0;
@@ -1656,7 +1655,7 @@ var T3Usage = (() => {
   }
   function decodeCache(root) {
     const files = [];
-    if (!Number.isInteger(root.version) || root.version < 4 || root.version > 15 || !Array.isArray(root.models) || !Array.isArray(root.sessions)) throw Error("Unsupported T3 usage cache");
+    if (!Number.isInteger(root.version) || root.version < 4 || root.version > 18 || !Array.isArray(root.models) || !Array.isArray(root.sessions)) throw Error("Unsupported T3 usage cache");
     const speeds = ["standard", "fast", "ultrafast"];
     for (const [path, file] of Object.entries(root.files ?? {})) {
       const records = [];

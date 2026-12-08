@@ -48,7 +48,7 @@ T3 Code’s pure pooling, pricing, deduplication, aggregation and transcript-par
 | `tools/t3-source/` | Pinned upstream copies, adapted modules and source hashes |
 | `Tests/QuotaTests/` | Usage correctness, native rendering and synthetic screenshot fixtures |
 
-Source pin: [`60f70d98cdeb2c692db649b9ade3adf74dd62bf9`](https://github.com/pingdotgg/t3code/commit/60f70d98cdeb2c692db649b9ade3adf74dd62bf9). Supported T3 scan-cache versions: 4–15. Newer incompatible formats require an update.
+Source pin: [`60f70d98cdeb2c692db649b9ade3adf74dd62bf9`](https://github.com/pingdotgg/t3code/commit/60f70d98cdeb2c692db649b9ade3adf74dd62bf9). Supported T3 scan-cache versions: 4–18. Newer incompatible formats require an update.
 
 The checked-in JavaScript bundle is sufficient to build. To regenerate it:
 
@@ -60,3 +60,6 @@ pnpm --dir tools run extract
 ```
 
 For local diagnostics, run the built executable with `--probe`, or `--render /tmp/quota.png` with optional `--cost` / `--tokens`. These read real usage and issue real quota requests. Do not publish their output without redaction.
+
+
+History windows include **All time** (all available local/saved history, not provider lifetime billing). Widening the window discovers older transcripts immediately. Saved T3 scan caches v4–v18 and Cursor caches v1/v2 are supported; saved records for deleted transcripts are retained.

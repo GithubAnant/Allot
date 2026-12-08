@@ -66,3 +66,5 @@
 "Install Codex CLI" = "Codex CLIをインストール";
 "Install Claude Code" = "Claude Codeをインストール";
 "No accounts connected." = "接続済みアカウントはありません。";
+"All" = "全期間";
+"All time" = "全期間";

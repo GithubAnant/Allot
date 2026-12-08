@@ -154,7 +154,7 @@ export function decodeCursorAccountCaches(document: unknown): Map<string, Cursor
   };
   const strings = root.strings;
   if (
-    root.version !== CURSOR_ACCOUNT_CACHE_VERSION ||
+    (root.version !== 1 && root.version !== 2) ||
     !Array.isArray(strings) ||
     !strings.every((value): value is string => typeof value === "string") ||
     typeof root.accounts !== "object" ||

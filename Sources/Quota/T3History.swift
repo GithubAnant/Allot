@@ -6,6 +6,7 @@ actor T3History {
     private var latest: Date?
     private var engine: T3Engine?
     private var cacheSignature: String?
+    private var scannedDays: Int?
     private var bundledRates: [String: Any]?
     init(source: T3Source) { self.source = source }
     func summary(days: Int, provider: String? = nil, scan: Bool = false) throws -> (T3Summary, Date?, [String]) {
@@ -13,7 +14,7 @@ actor T3History {
         self.engine = engine
         var notices: [String] = []
         let root = source.directory
-        let candidates = (4...15).reversed().map { "usage-scan-cache-v\($0).json" } + ["usage-scan-cache.json"]
+        let candidates = (4...18).reversed().map { "usage-scan-cache-v\($0).json" } + ["usage-scan-cache.json"]
         if (scan || files.isEmpty), let name = candidates.first(where: { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) }) {
             let url = root.appendingPathComponent(name)
             let attributes = try url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
@@ -29,8 +30,9 @@ actor T3History {
             }
             latest = attributes.contentModificationDate
         }
-        if scan {
-            let cutoff = Date().addingTimeInterval(-Double(days + 2) * 86400).timeIntervalSince1970 * 1000
+        let needsWiderScan = scannedDays == nil || (scannedDays != 0 && (days == 0 || days > scannedDays!))
+        if scan || needsWiderScan {
+            let cutoff = days == 0 ? -Double.infinity : Date().addingTimeInterval(-Double(days + 2) * 86400).timeIntervalSince1970 * 1000
             let userHome = source.homeDirectory
             var roots: [(String, URL)] = [("codex", userHome.appendingPathComponent(".codex/sessions")), ("codex", userHome.appendingPathComponent(".codex/archived_sessions")), ("claude", userHome.appendingPathComponent(".claude/projects"))]
             for account in source.accounts() {
@@ -60,17 +62,18 @@ actor T3History {
                 } catch { notices.append("Some current history could not be refreshed; saved T3 records were retained.") }
             }
         }
+        if scan || needsWiderScan { scannedDays = days == 0 || scannedDays == 0 ? 0 : max(scannedDays ?? 0, days) }
         let settings = source.settings()
         let ratesURL = root.appendingPathComponent("usage-model-rates.json")
         if bundledRates == nil { bundledRates = QuotaResources.bundle.url(forResource: "ModelRates", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:] }
         let importedRates = (try? Data(contentsOf: ratesURL)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?["document"] as? [String: Any] ?? [:]
         let document = (bundledRates ?? [:]).merging(importedRates) { _, imported in imported }
-        let cursorURL = root.appendingPathComponent("usage-cursor-account-cache-v1.json")
+        let cursorURL = ["usage-cursor-account-cache-v2.json", "usage-cursor-account-cache-v1.json"].map { root.appendingPathComponent($0) }.first { FileManager.default.fileExists(atPath: $0.path) } ?? root.appendingPathComponent("usage-cursor-account-cache-v2.json")
         let cursor = (try? Data(contentsOf: cursorURL)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? NSNull()
         guard !files.isEmpty || !(cursor is NSNull) else { throw UsageFailure("No usage history found on this Mac.") }
         let now = Date(), calendar = Calendar.current
-        let start = days == 1 ? now.addingTimeInterval(-86400) : calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now))!
+        let start = days == 0 ? Date(timeIntervalSince1970: 0) : days == 1 ? now.addingTimeInterval(-86400) : calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now))!
         let formatter = DateFormatter(); formatter.locale = Locale(identifier: "en_CA"); formatter.dateFormat = "yyyy-MM-dd"
         var input: [String: Any] = ["rates": document, "cursorCache": cursor,
             "settings": ["usagePriceOverrides": settings["usagePriceOverrides"] ?? [:], "usageModelAliases": settings["usageModelAliases"] ?? [:], "usageModelFilter": settings["usageModelFilter"] ?? NSNull()],
