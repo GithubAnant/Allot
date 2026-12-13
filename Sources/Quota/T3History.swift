@@ -7,9 +7,16 @@ actor T3History {
     private var engine: T3Engine?
     private var cacheSignature: String?
     private var scannedDays: Int?
+    private var summaries: [String: (Date, T3Summary, Date?, [String])] = [:]
     private var bundledRates: [String: Any]?
     init(source: T3Source) { self.source = source }
     func summary(days: Int, provider: String? = nil, scan: Bool = false) throws -> (T3Summary, Date?, [String]) {
+        let needsWiderScan = scannedDays == nil || (scannedDays != 0 && (days == 0 || days > scannedDays!))
+        let key = "\(days):\(provider ?? "all"):\(TimeZone.current.identifier)"
+        if !scan && !needsWiderScan, let cached = summaries[key], Date().timeIntervalSince(cached.0) < 30 {
+            return (cached.1, cached.2, cached.3)
+        }
+        if scan || needsWiderScan { summaries.removeAll(keepingCapacity: true) }
         let engine = try self.engine ?? T3Engine()
         self.engine = engine
         var notices: [String] = []
@@ -30,7 +37,6 @@ actor T3History {
             }
             latest = attributes.contentModificationDate
         }
-        let needsWiderScan = scannedDays == nil || (scannedDays != 0 && (days == 0 || days > scannedDays!))
         if scan || needsWiderScan {
             let cutoff = days == 0 ? -Double.infinity : Date().addingTimeInterval(-Double(days + 2) * 86400).timeIntervalSince1970 * 1000
             let userHome = source.homeDirectory
@@ -81,7 +87,9 @@ actor T3History {
         if days == 1 { input["sinceTimeMs"] = start.timeIntervalSince1970 * 1000 }
         if let provider { input["provider"] = provider }
         let data = try engine.call("summaryJSON", object: input)
-        return (try JSONDecoder().decode(T3Summary.self, from: data), latest ?? Date(), Array(Set(notices)))
+        let result = (try JSONDecoder().decode(T3Summary.self, from: data), latest ?? Date(), Array(Set(notices)))
+        summaries[key] = (Date(), result.0, result.1, result.2)
+        return result
     }
     nonisolated static func projectedLines(path: String, provider: String) throws -> [String] {
         let handle = try FileHandle(forReadingFrom: URL(fileURLWithPath: path))

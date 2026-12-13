@@ -52,8 +52,12 @@ struct QuotaButtonStyle: ButtonStyle {
 
 struct ProviderLogo: View {
     let provider: T3Provider
+    private static let images: [T3Provider: NSImage] = Dictionary(uniqueKeysWithValues: T3Provider.allCases.compactMap { provider in
+        guard let path = QuotaResources.bundle.url(forResource: provider.rawValue, withExtension: "png"), let image = NSImage(contentsOf: path) else { return nil }
+        return (provider, image)
+    })
     var body: some View {
-        if let path = QuotaResources.bundle.url(forResource: provider.rawValue, withExtension: "png"), let logo = NSImage(contentsOf: path) {
+        if let logo = Self.images[provider] {
             Image(nsImage: logo).resizable().renderingMode(.template).scaledToFit()
                 .foregroundStyle(provider == .claude ? Color.provider("claude") : Color(white: 0.8))
         } else { Text(String(provider.label.prefix(1))).font(.quota(12)) }
@@ -170,7 +174,7 @@ struct PanelView: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: 9) {
+            LazyVStack(alignment: .leading, spacing: 9) {
                 Text(L.text("Breakdown")).font(.quota(11, .medium))
                 HStack { Text(L.text("Model")); Spacer(); Text(L.text("Tokens")).frame(width: 72, alignment: .trailing); Text(L.text("Cost")).frame(width: 70, alignment: .trailing) }.font(.quota(9)).foregroundStyle(Color.muted)
                 ForEach(summary.models.filter { store.selectedProvider == nil || $0.provider == store.selectedProvider?.rawValue }.sorted { store.metric == .cost ? $0.costUsd > $1.costUsd : $0.totalTokens > $1.totalTokens }) { model in

@@ -24,3 +24,12 @@ This comparison applies to the scanner on this fixture, not the whole applicatio
 Thirteen tests pass, including real extracted-engine arithmetic; native toggle-to-number rendering; chunk-boundary, Unicode, malformed/invalid UTF-8 and partial-write behavior; engine-private history state; preservation of newer local records when an older disk cache is loaded; repeated-summary stability; and cache invalidation on explicit refresh.
 
 Live release probes issue actual quota requests and read actual history. They include network latency and a changing local dataset, so single-run elapsed time/RSS are diagnostic observations, not a reproducible whole-app speedup claim. No provider inference is requested and no T3 data is modified. A physical mouse interaction and sustained idle-energy measurement remain unverified.
+
+
+## Panel responsiveness, December 2026
+
+Quota pooling now reuses one actor-owned JavaScriptCore engine outside the main thread. A revision check prevents a slower old result from replacing the latest account/filter state. Provider logo images load once, and model breakdown rows are created lazily as they scroll into view.
+
+History summaries are reused for 30 seconds per provider, time range and time zone. Explicit refresh and widening the scan invalidate those summaries; the first cold scan still reads and aggregates real history. No records are dropped to make the panel faster.
+
+Focused checks cover repeated-summary equality, explicit-refresh invalidation, 30/90/all-time coverage, updated quota values through the retained pool worker, and native metric-to-number redraw. The synthetic 5,000-record check verifies a warm cache hit; it is not a whole-app speedup or cold-scan benchmark. Physical mouse responsiveness and idle-energy use were not measured.

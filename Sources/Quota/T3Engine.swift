@@ -21,3 +21,16 @@ final class T3Engine {
     }
     func call(_ method: String, object: [String: Any]) throws -> Data { try call(method, json: JSONSerialization.data(withJSONObject: object)) }
 }
+
+
+actor T3PoolEngine {
+    private var engine: T3Engine?
+    func pools(_ accounts: [T3LimitAccount]) throws -> [T3Pool] {
+        let engine = try self.engine ?? T3Engine()
+        self.engine = engine
+        let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(accounts))
+        let data = try engine.call("poolJSON", object: ["accounts": object, "now": Date().timeIntervalSince1970 * 1000])
+        let decoded = try JSONDecoder().decode([T3Pool].self, from: data)
+        return T3Provider.allCases.compactMap { provider in decoded.first { $0.driver == provider.driver } }
+    }
+}

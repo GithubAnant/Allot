@@ -16,6 +16,8 @@ final class T3Store {
     var metric = T3Metric.limits
     var selectedProvider: T3Provider?
     var notices: [String] = []
+    private let poolEngine = T3PoolEngine()
+    private var poolRevision = 0
     private let source: T3Source
     private let history: T3History
     private var timer: Task<Void, Never>?
@@ -90,14 +92,18 @@ final class T3Store {
     }
     func restoreAccounts() throws { try source.localAccounts.restoreDiscovered(); accounts = source.accounts() }
     private func rebuildPools() {
-        do {
-            let selected = limitAccounts.values.filter { selectedProvider == nil || T3Provider.from(driver: $0.driver) == selectedProvider }
-            let accountData = try JSONEncoder().encode(Array(selected))
-            let accounts = try JSONSerialization.jsonObject(with: accountData)
-            let engine = try T3Engine()
-            let data = try engine.call("poolJSON", object: ["accounts": accounts, "now": Date().timeIntervalSince1970 * 1000])
-            let decoded = try JSONDecoder().decode([T3Pool].self, from: data)
-            pools = T3Provider.allCases.compactMap { provider in decoded.first { $0.driver == provider.driver } }
-        } catch { summaryError = "T3 limit pooling failed." }
+        poolRevision += 1
+        let revision = poolRevision
+        let selected = Array(limitAccounts.values.filter { selectedProvider == nil || T3Provider.from(driver: $0.driver) == selectedProvider })
+        guard !selected.isEmpty else { pools = []; return }
+        Task {
+            do {
+                let result = try await poolEngine.pools(selected)
+                guard revision == poolRevision else { return }
+                pools = result
+            } catch {
+                if revision == poolRevision { summaryError = "T3 limit pooling failed." }
+            }
+        }
     }
 }
