@@ -56,6 +56,15 @@ export default function Product() {
         </div>
       </div>
       <div className={styles.preview}>
+        <svg className={styles.rays} viewBox="0 0 720 720" aria-hidden="true">
+          <circle cx="360" cy="360" r="280" fill="#ff590f"/>
+          <g stroke="currentColor" strokeWidth="1">
+            {Array.from({length:48}, (_,i) => (
+              <path key={i} transform={`rotate(${i*7.5} 360 360)`}
+                d={`M360 90V${i % 3 === 0 ? 4 : 38}`}/>
+            ))}
+          </g>
+        </svg>
         <div className={styles.panel}>
           {views.map(view => (
             <img key={view.name} src={view.image} alt={view.alt}

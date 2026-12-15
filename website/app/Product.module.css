@@ -3,7 +3,7 @@
   grid-template-columns: 1fr 1fr;
   background: #fff9ee;
   color: #201515;
-  border-block: 1px solid;
+  border-bottom: 1px solid #20151538;
 }
 
 .copy {
@@ -63,9 +63,34 @@
 .preview {
   display: grid;
   place-items: center;
-  background: #ff590f;
-  border-left: 1px solid;
+  position: relative;
+  overflow: hidden;
   padding: clamp(40px, 4vw, 80px) 0;
+}
+
+.rays {
+  position:absolute;
+  width: min(110%, 830px);
+  color: #f46520;
+  pointer-events: none;
+}
+.copy h2::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: #ff590f;
+  margin: 0 0 .32em .045em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rays {
+      animation: turn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes turn { to { transform: rotate(30deg); } }
+  }
 }
 
 .panel {
@@ -98,17 +123,14 @@
   }
 
   .copy {
-    padding: 64px 6% 32px;
+    padding: 64px 6% 16px;
   }
 
   .copy h2 {
     font-size: clamp(52px, 13vw, 84px);
   }
 
-  .preview {
-    border-left: 0;
-    border-top: 1px solid;
-  }
+  .preview { padding-top: 0; }
 
   .panel {
     width: min(84vw, 380px);
