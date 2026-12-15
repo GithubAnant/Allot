@@ -9,7 +9,7 @@ export default function Home() {
     <section className="journey" aria-label="Allot for Mac">
       <div className="sky">
         <div className="world">
-          <img fetchPriority="high" className="scene" src="/sky.webp" alt="" />
+          <img fetchPriority="high" className="scene" width="1672" height="941" src="/sky.webp" alt="" />
           <svg className="lights" viewBox="0 0 1672 941" aria-hidden="true">
             <path className="signal" d="M1236 581L1247 570 1252 571 1257 569 1273 550 1284 557 1300 538 1311 544 1337 513 1350 522 1361 509 1366 497 1373 497 1403 458" fill="none" stroke="#ffda93" strokeWidth="3" pathLength="1"/>
             <g fill="#fff7db">

@@ -1,0 +1,38 @@
+.footer { background: #1c1b33; color: #fff9ee; }
+.scene { position: relative; overflow: hidden; min-height: 29.17vw; }
+.art { position: absolute; bottom: 0; right: 0; width: 100%; pointer-events: none; }
+.copy {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 4.5vw 6% max(100px, 9vw);
+  gap: 1.5vw;
+}
+.name { font: 380 12vw/.9 "Newsreader Variable", Georgia, serif; letter-spacing: -.08em; margin-left: -.035em; }
+.footer nav {
+  display: flex;
+  gap: clamp(18px, 2.5vw, 54px);
+  align-items: center;
+  padding: 26px 6%;
+  font-size: 15px;
+  letter-spacing: -.02em;
+  font-weight: 500;
+}
+.footer nav a { display: flex; gap: 8px; align-items: center; }
+.footer nav a:hover { color: #ff955c; }
+.up { margin-left: auto; }
+@media(max-width: 850px) {
+  .art { width: 125%; right: -5%; }
+  .copy { gap: 16px; padding: 42px 6% 17vw; }
+  .name { font-size: 16vw; }
+  .footer nav { font-size: 13px; gap: 16px; }
+}
+@media(max-width: 600px) {
+  .art { width: 190%; right: -12%; }
+  .copy { padding-bottom: 42vw; }
+  .name { font-size: 26vw; }
+  .footer nav { flex-wrap: wrap; gap: 16px; }
+  .footer nav a { gap: 5px; }
+  .up { font-size: 0; }
+}

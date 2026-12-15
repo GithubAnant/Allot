@@ -18,40 +18,40 @@
 }
 
 .switcher {
-  display: flex;
-  max-width: 28em;
-  font-size: clamp(16px, 1.35vw, 26px);
-  border-bottom: 1px solid #20151540;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 32px;
+  background: #f1eadd;
+  border: 1px solid #20151518;
+  font-size: clamp(14px, 1.15vw, 19px);
 }
 
 .switcher button {
-  flex: 1;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  border: none;
   background: transparent;
-  color: inherit;
-  padding: .8em 0;
-  font: inherit;
+  border-radius: 30px;
+  padding: .78em clamp(12px, 1.45vw, 26px);
+  color: #463e36;
   font-weight: 550;
-  letter-spacing: -.03em;
+  letter-spacing: -.025em;
+}
+.switcher button:hover { color: #ab3700; }
+.switcher button[aria-pressed=true] { color: #fff9ee; background: #211a1b; }
+.switcher button[aria-pressed=true] svg { color: #ff8046; }
+.switcher button:focus-visible { outline: 2px solid #b53c00; outline-offset: 2px; }
+@media (max-width: 365px), (min-width:761px) and (max-width:850px) {
+  .switcher button { padding-inline: 9px; gap: 4px; }
+  .switcher svg { width: 15px; }
 }
 
-.switcher button:hover {
-  background: #ff590f0d;
-}
-
-.switcher button[aria-pressed="true"] {
-  border-color: #ff590f;
-  font-weight: 700;
-}
-
-.switcher button:focus-visible {
-  outline: 2px solid;
-  outline-offset: 2px;
-}
+.benefits { display: grid; }
 
 .copy p {
+  grid-area: 1 / 1;
   margin: 1.2em 0 0;
   max-width: 23em;
   min-height: 4.35em;
@@ -87,6 +87,7 @@
   aspect-ratio: 800 / 1330;
 }
 
+.benefits p[aria-hidden="true"],
 .preview img[aria-hidden="true"] {
   visibility: hidden;
 }
@@ -114,21 +115,9 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .preview img {
-    transition: opacity .28s, transform .45s cubic-bezier(.22,.68,.18,1), visibility .28s;
-  }
-  .preview img[aria-hidden="true"] {
-    opacity: 0;
-    transform: translateY(16px) scale(.96);
-  }
-  .switcher button { transition: border-color .2s, background .2s; }
-}
-
 .tabs {position:absolute;top:0;left:2.5%;width:56%;height:10cqw;display:flex}
 .panel button {background:none;border:none;border-radius:6px;padding:0}
 .tabs button {flex:1;margin:1.8cqw 0}
-.tabs button:hover {background:#ffffff14}
 .panel button:focus-visible {outline:2px solid #ff833f;outline-offset:-2px}
 .cycle {position:absolute;top:10cqw;left:0;width:100%;height:117.75cqw}
 .panel:has(img:first-child[aria-hidden=false]) .cycle {height:156.25cqw}
