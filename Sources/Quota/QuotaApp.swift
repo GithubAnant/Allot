@@ -26,7 +26,7 @@ import Sparkle
                 for account in store.limitAccounts.values.sorted(by: { $0.key < $1.key }) {
                     print("\(account.displayName ?? account.driver): " + account.limits.windows.map { "\($0.label): \(Int((100 - $0.usedPercent).rounded()))% left" }.joined(separator: "; "))
                 }
-                if let summary = store.summary { print("T3 last \(store.days) days: \(T3Format.money(summary.costUsd)) API estimate, \(T3Format.tokens(summary.totalTokens)) tokens") }
+                if let summary = store.summary { print("Allot last \(store.days) days: \(T3Format.money(summary.costUsd)) API estimate, \(T3Format.tokens(summary.totalTokens)) tokens") }
                 for (id, error) in store.errors { print("\(id): \(error)") }
                 if let error = store.summaryError { print(error) }
                 if let index = arguments.firstIndex(of: "--render"), arguments.indices.contains(index + 1) {

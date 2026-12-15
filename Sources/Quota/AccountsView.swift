@@ -13,7 +13,7 @@ struct AccountsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(L.text("Accounts")).font(.quota(18, .medium))
-            Text(L.text("Each extra account has a separate sign-in. T3 is not required.")).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
+            Text(L.text("Each extra account has a separate sign-in.")).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(spacing: 12) {
                     ForEach(store.accounts) { account in

@@ -73,7 +73,7 @@ final class T3Store {
             let result = try await history.summary(days: requestedDays, provider: requestedProvider?.rawValue, scan: scan)
             summary = result.0; historyDate = result.1; notices = result.2; summaryError = nil
             if let data = try? JSONEncoder().encode(result.0) { UserDefaults.standard.set(data, forKey: "t3-port-summary") }
-        } catch { summaryError = (error as? UsageFailure)?.message ?? "Could not read T3 usage history." }
+        } catch { summaryError = (error as? UsageFailure)?.message ?? "Could not read usage history." }
         historyLoading = false
         if days != requestedDays || selectedProvider != requestedProvider { await refreshHistory() }
     }
@@ -102,7 +102,7 @@ final class T3Store {
                 guard revision == poolRevision else { return }
                 pools = result
             } catch {
-                if revision == poolRevision { summaryError = "T3 limit pooling failed." }
+                if revision == poolRevision { summaryError = "Could not combine account limits." }
             }
         }
     }

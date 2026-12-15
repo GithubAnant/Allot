@@ -45,8 +45,8 @@ struct T3Source: Sendable {
         let path = directory.appendingPathComponent("secrets/provider-auth-\(hash).bin")
         guard let data = try? Data(contentsOf: path),
               let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any], value["version"] as? Int == 1,
-              let key = value["apiKey"] as? String, !key.isEmpty else { throw UsageFailure("Cursor is not signed in to T3 Code.") }
-        if let expiry = value["apiKeyExpiresAtMs"] as? Double, expiry <= Date().timeIntervalSince1970 * 1000 { throw UsageFailure("Cursor sign-in expired. Reconnect Cursor in T3 Code.") }
+              let key = value["apiKey"] as? String, !key.isEmpty else { throw UsageFailure("No saved Cursor sign-in found.") }
+        if let expiry = value["apiKeyExpiresAtMs"] as? Double, expiry <= Date().timeIntervalSince1970 * 1000 { throw UsageFailure("Cursor sign-in expired. Sign in again in Cursor.") }
         return key
     }
 }
@@ -115,7 +115,7 @@ enum T3ClaudeProbe {
 struct T3LimitReader: Sendable {
     let source: T3Source
     func fetch(_ account: T3Account) async throws -> T3LimitAccount {
-        guard !account.environmentUnavailable else { throw UsageFailure("This T3 account uses protected environment references; quota access is unavailable.") }
+        guard !account.environmentUnavailable else { throw UsageFailure("This account uses protected environment settings. Limits are unavailable.") }
         let limits: T3Limits
         switch account.provider {
         case .codex:

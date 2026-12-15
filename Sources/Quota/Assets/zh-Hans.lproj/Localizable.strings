@@ -58,7 +58,7 @@
 "Install the provider CLI first." = "请先安装提供商CLI。";
 "Enter an account name." = "请输入账户名称。";
 "Finish sign-in in your browser, then refresh." = "请在浏览器中完成登录，然后刷新。";
-"Each extra account has a separate sign-in. T3 is not required." = "每个额外账户独立登录，无需T3。";
+"Each extra account has a separate sign-in." = "每个额外账户独立登录。";
 "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac." = "移除后停止跟踪，登录信息和历史仍保留在此Mac上。";
 "Usage unavailable. Check the account sign-in." = "无法获取用量，请检查账户登录。";
 "Some history could not be refreshed." = "部分历史无法刷新。";

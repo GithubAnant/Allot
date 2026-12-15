@@ -58,7 +58,7 @@
 "Install the provider CLI first." = "Install the provider CLI first.";
 "Enter an account name." = "Enter an account name.";
 "Finish sign-in in your browser, then refresh." = "Finish sign-in in your browser, then refresh.";
-"Each extra account has a separate sign-in. T3 is not required." = "Each extra account has a separate sign-in. T3 is not required.";
+"Each extra account has a separate sign-in." = "Each extra account has a separate sign-in.";
 "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac." = "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac.";
 "Usage unavailable. Check the account sign-in." = "Usage unavailable. Check the account sign-in.";
 "Some history could not be refreshed." = "Some history could not be refreshed.";

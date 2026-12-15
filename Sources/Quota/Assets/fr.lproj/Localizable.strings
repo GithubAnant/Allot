@@ -58,7 +58,7 @@
 "Install the provider CLI first." = "Installez d’abord la CLI du fournisseur.";
 "Enter an account name." = "Saisissez un nom de compte.";
 "Finish sign-in in your browser, then refresh." = "Terminez la connexion dans le navigateur, puis actualisez.";
-"Each extra account has a separate sign-in. T3 is not required." = "Chaque compte a sa propre connexion. T3 n’est pas requis.";
+"Each extra account has a separate sign-in." = "Chaque compte a sa propre connexion.";
 "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac." = "Retirer arrête le suivi. La connexion et l’historique restent sur ce Mac.";
 "Usage unavailable. Check the account sign-in." = "Utilisation indisponible. Vérifiez la connexion.";
 "Some history could not be refreshed." = "Une partie de l’historique n’a pas été actualisée.";

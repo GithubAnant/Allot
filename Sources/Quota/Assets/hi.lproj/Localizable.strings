@@ -58,7 +58,7 @@
 "Install the provider CLI first." = "पहले प्रदाता की CLI इंस्टॉल करें।";
 "Enter an account name." = "खाते का नाम दर्ज करें।";
 "Finish sign-in in your browser, then refresh." = "ब्राउज़र में साइन इन पूरा करें, फिर रीफ़्रेश करें।";
-"Each extra account has a separate sign-in. T3 is not required." = "हर अतिरिक्त खाते का अलग साइन इन है। T3 आवश्यक नहीं है।";
+"Each extra account has a separate sign-in." = "हर अतिरिक्त खाते का अलग साइन इन है।";
 "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac." = "हटाने से ट्रैकिंग बंद होगी। साइन इन और इतिहास इस Mac पर रहेंगे।";
 "Usage unavailable. Check the account sign-in." = "उपयोग उपलब्ध नहीं है। खाते का साइन इन जाँचें।";
 "Some history could not be refreshed." = "कुछ इतिहास रीफ़्रेश नहीं हो सका।";

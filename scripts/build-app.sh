@@ -25,10 +25,10 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>app.quota.monitor</string>
 <key>CFBundleExecutable</key><string>Quota</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.1.0</string>
+<key>CFBundleShortVersionString</key><string>2.1.1</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string><string>de</string><string>hi</string><string>ja</string><string>zh-Hans</string></array>
-<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleVersion</key><string>13</string>
 <key>SUFeedURL</key><string>https://github.com/GithubAnant/Allot/releases/latest/download/appcast.xml</string>
 <key>SUPublicEDKey</key><string>HwG7P5dZXDoFOYAX+FnDabF3kiMXDNLz7ZFeE2BZWBo=</string>
 <key>SUEnableAutomaticChecks</key><true/>
@@ -38,7 +38,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSHumanReadableCopyright</key><string>Allot. Contains MIT-licensed T3 Code usage logic, copyright 2026 T3 Tools Inc.</string>
+<key>NSHumanReadableCopyright</key><string>Allot. See bundled licenses for credits.</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$app"

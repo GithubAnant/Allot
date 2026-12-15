@@ -28,7 +28,7 @@ actor T3History {
             let signature = "\(url.path):\(attributes.contentModificationDate?.timeIntervalSince1970 ?? 0):\(attributes.fileSize ?? 0)"
             if signature != cacheSignature {
                 let decoded = try engine.call("loadHistoryCacheJSON", json: Data(contentsOf: url))
-                guard let list = try JSONSerialization.jsonObject(with: decoded) as? [[String: Any]] else { throw UsageFailure("T3 history could not be decoded.") }
+                guard let list = try JSONSerialization.jsonObject(with: decoded) as? [[String: Any]] else { throw UsageFailure("Could not read saved history.") }
                 for file in list {
                     guard let path = file["path"] as? String else { continue }
                     files[path] = file
@@ -65,7 +65,7 @@ actor T3History {
                     let lines = try Self.projectedLines(path: path, provider: provider)
                     _ = try engine.call("updateHistoryTranscriptJSON", object: ["path": path, "provider": provider, "lines": lines, "size": size, "mtimeMs": stamp])
                     files[path] = ["path": path, "provider": provider, "size": size, "mtimeMs": stamp]
-                } catch { notices.append("Some current history could not be refreshed; saved T3 records were retained.") }
+                } catch { notices.append("Some history could not refresh. Saved records were kept.") }
             }
         }
         if scan || needsWiderScan { scannedDays = days == 0 || scannedDays == 0 ? 0 : max(scannedDays ?? 0, days) }

@@ -58,7 +58,7 @@
 "Install the provider CLI first." = "先にプロバイダーのCLIをインストールしてください。";
 "Enter an account name." = "アカウント名を入力してください。";
 "Finish sign-in in your browser, then refresh." = "ブラウザーでログインを完了し、更新してください。";
-"Each extra account has a separate sign-in. T3 is not required." = "追加アカウントは個別にログインします。T3は不要です。";
+"Each extra account has a separate sign-in." = "追加アカウントは個別にログインします。";
 "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac." = "削除すると追跡を停止します。ログイン情報と履歴はMacに残ります。";
 "Usage unavailable. Check the account sign-in." = "使用状況を取得できません。ログインを確認してください。";
 "Some history could not be refreshed." = "一部の履歴を更新できませんでした。";

@@ -58,7 +58,7 @@
 "Install the provider CLI first." = "Zuerst die Anbieter-CLI installieren.";
 "Enter an account name." = "Kontonamen eingeben.";
 "Finish sign-in in your browser, then refresh." = "Im Browser anmelden, dann aktualisieren.";
-"Each extra account has a separate sign-in. T3 is not required." = "Jedes zusätzliche Konto hat eine eigene Anmeldung. T3 ist nicht erforderlich.";
+"Each extra account has a separate sign-in." = "Jedes zusätzliche Konto hat eine eigene Anmeldung.";
 "Removing an account stops tracking it. Saved sign-ins and history stay on this Mac." = "Entfernen beendet die Erfassung. Anmeldung und Verlauf bleiben auf diesem Mac.";
 "Usage unavailable. Check the account sign-in." = "Nutzung nicht verfügbar. Anmeldung prüfen.";
 "Some history could not be refreshed." = "Ein Teil des Verlaufs konnte nicht aktualisiert werden.";
