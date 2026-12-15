@@ -26,7 +26,6 @@ export default function Install() {
         <a className="cta download" href={download}>
           <AppleIcon/> Download for Mac
         </a>
-        <p className={styles.platform}>Free · macOS 14+ · Apple silicon &amp; Intel</p>
       </div>
       <div className={styles.instructions}>
         <ol>

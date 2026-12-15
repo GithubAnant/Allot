@@ -20,12 +20,10 @@ button{font:inherit;cursor:pointer}
 .download svg{margin-top:-3px}
 .github{background:#201b23;color:#fff9ee}
 .cta:hover{background:#ff651e;color:#201515}
-.compatibility{margin-top:15px;font-size:13px;letter-spacing:-.015em;font-weight:500}
 @media(min-width:1101px) and (min-aspect-ratio:3/2){
  .intro{padding-top:4.2svh}
  .intro h1{font-size:min(8.55vw,14.5svh);margin-top:calc(.26em + clamp(36px, 6svh, 80px))}
  .actions{margin-top:2.4svh}
- .compatibility{display:none}
  .world{bottom:min(0px,100% - 56.28vw)}
 }
 @media(max-width:1100px){
@@ -36,13 +34,12 @@ button{font:inherit;cursor:pointer}
 @media(max-width:760px){
  .sky{height:max(710px,100svh)}
  .world{width:min(215vw,980px,90svh);right:-13%}
-
  .intro{padding:clamp(36px,6svh,84px) 0 0;margin:auto;text-align:center}
  .wordmark,.actions{justify-content:center}
  .intro h1{font-size:13.1vw;margin:calc(.65em + 3svh) 0 .2em}
  .intro p{font-size:clamp(16px,4.5vw,21px)}
  .actions{gap:9px}.cta{padding:0 17px;gap:8px;font-size:14px;height:48px}
- .cta svg{width:18px}.compatibility{font-size:12px}
+ .cta svg{width:18px}
 }
 @media(max-width:365px){.cta{padding:0 12px;font-size:13px}}
 @media(prefers-reduced-motion:no-preference){
@@ -53,7 +50,6 @@ button{font:inherit;cursor:pointer}
  .intro h1 span:last-child{animation-delay:.23s}
  .intro p{animation-delay:.3s}
  .intro .actions{animation-delay:.39s}
- .intro .compatibility{animation-delay:.45s}
  .scene{animation:focusScene 1.6s cubic-bezier(.22,.68,.18,1) backwards}
  .signal{stroke-dasharray:1;animation:trace 5s 1.6s infinite}
  .glint{animation:glow 4s infinite}

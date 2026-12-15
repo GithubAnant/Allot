@@ -58,4 +58,3 @@
   .install { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .install h2 { font-size: 13vw; }
 }
-.platform {font-size: 14px; color: #e1d4c7;}

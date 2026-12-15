@@ -28,7 +28,6 @@ export default function Home() {
             <a className="cta download" href={repo + "/releases/latest/download/Allot.zip"}><AppleIcon/>Download for Mac</a>
             <a className="cta github" href={repo}><GitHubIcon/>GitHub</a>
           </div>
-          <div className="compatibility">Free · macOS 14+ · Apple silicon &amp; Intel</div>
         </div>
       </div>
     </section>
