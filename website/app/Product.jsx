@@ -46,10 +46,20 @@ export default function Product() {
         <p aria-live="polite">{active.benefit}</p>
       </div>
       <div className={styles.preview}>
-        {views.map(view => (
-          <img key={view.name} src={view.image} alt={view.alt}
-            aria-hidden={active !== view} loading="lazy" />
-        ))}
+        <div className={styles.panel}>
+          {views.map(view => (
+            <img key={view.name} src={view.image} alt={view.alt}
+              aria-hidden={active !== view} loading="lazy" />
+          ))}
+          <div className={styles.tabs} role="group" aria-label="Menu bar preview">
+            {[views[1], views[2], views[0]].map(view => (
+              <button type="button" key={view.name} aria-label={`Preview ${view.name}`}
+                aria-pressed={active === view} onClick={() => setActive(view)}/>
+            ))}
+          </div>
+          <button type="button" className={styles.cycle} aria-label="Show next usage view"
+            onClick={() => setActive(views[(views.indexOf(active) + 1) % views.length])}/>
+        </div>
       </div>
     </section>
   );

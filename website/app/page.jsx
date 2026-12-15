@@ -1,10 +1,11 @@
+import Install from "./Install";
 import Details from "./Details";
 import { AppleIcon, GitHubIcon } from "./BrandIcon";
 
 const repo = "https://github.com/GithubAnant/Allot";
 
 export default function Home() {
-  return <main>
+  return <main id="top">
     <section className="journey" aria-label="Allot for Mac">
       <div className="sky">
         <div className="world">
@@ -23,11 +24,12 @@ export default function Home() {
             Allot
           </div>
           <h1><span>Know</span> <span>what’s</span> <span>left.</span></h1>
-          <p>Track Claude, Codex and Cursor limits<br/>right from your Mac’s menu bar.</p>
+          <p>AI usage in your Mac’s menu bar.<br/>Track limits for Claude, Codex and Cursor.</p>
           <div className="actions">
             <a className="cta download" href={repo + "/releases/latest/download/Allot.zip"}><AppleIcon/>Download for Mac</a>
             <a className="cta github" href={repo}><GitHubIcon/>GitHub</a>
           </div>
+          <Install/>
         </div>
       </div>
     </section>
