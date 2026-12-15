@@ -102,7 +102,7 @@ struct PanelView: View {
     }
     private var header: some View {
         HStack(spacing: 9) {
-            MetricPicker(selection: $store.metric).frame(width: 210, height: 28)
+            MetricPicker(selection: $store.metric).frame(width: 216, height: 30)
             Spacer(minLength: 4)
             Button(action: manageAccounts) { Image(systemName: "person.crop.circle").font(.system(size: 12)).frame(width: 22, height: 26) }
                 .help(L.text("Accounts")).accessibilityLabel(L.text("Accounts"))
