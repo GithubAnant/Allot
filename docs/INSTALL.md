@@ -36,3 +36,11 @@ Provider/model names and raw provider diagnostics retain their original text. Nu
 ```
 
 Share `dist/Allot.zip` together with `dist/Allot.zip.sha256`. No Xcode or Swift installation is needed to run a shared build. Source builds still require Swift 6 and the Xcode command-line tools. Developer ID signing and Apple notarization are not included.
+
+## Updates
+
+Starting with 2.1.0, Sparkle checks GitHub Releases automatically and asks before installing. Open **Accounts → Check for Updates** for a manual check. Older builds need a one-time manual upgrade. Allot verifies each update archive with its embedded Ed25519 public key. This signature is separate from Apple notarization.
+
+## Publishing
+
+On the release Mac, increase both version strings in `scripts/build-app.sh`, commit and push main. Run `./scripts/release.sh --publish` from the clean checkout with GitHub CLI authenticated. It builds both architectures, checks the packaged app, signs and verifies the ZIP using the app.quota.monitor Sparkle key in Keychain, and publishes the ZIP, checksum and appcast together. Back up the original Keychain signing key securely. Never commit it. Running without --publish signs the existing dist build locally.

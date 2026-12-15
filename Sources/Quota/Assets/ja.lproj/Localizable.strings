@@ -54,6 +54,7 @@
 "Remove" = "削除";
 "Done" = "完了";
 "Restore discovered accounts" = "検出アカウントを復元";
+"Check for Updates" = "アップデートを確認";
 "Install the provider CLI first." = "先にプロバイダーのCLIをインストールしてください。";
 "Enter an account name." = "アカウント名を入力してください。";
 "Finish sign-in in your browser, then refresh." = "ブラウザーでログインを完了し、更新してください。";

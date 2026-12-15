@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import CoreText
+import Sparkle
 
 @main struct AllotApp {
     @MainActor static func main() {
@@ -15,6 +16,7 @@ import CoreText
     private var item: NSStatusItem!
     private let popover = NSPopover()
     private var accountsWindow: NSWindow?
+    private var updaterController: SPUStandardUpdaterController?
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let font = QuotaResources.bundle.url(forResource: "Geist-Regular", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         let arguments = ProcessInfo.processInfo.arguments
@@ -43,6 +45,11 @@ import CoreText
             }
             return
         }
+        if Bundle.main.bundleURL.pathExtension == "app",
+           let feedURL = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+           !feedURL.isEmpty {
+            updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = AllotMark.menuBarImage()
         item.button?.target = self; item.button?.action = #selector(toggle)
@@ -60,7 +67,7 @@ import CoreText
         if accountsWindow == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 500), styleMask: [.titled, .closable], backing: .buffered, defer: false)
             window.title = L.text("Accounts"); window.isReleasedWhenClosed = false
-            window.contentView = NSHostingView(rootView: AccountsView(store: store))
+            window.contentView = NSHostingView(rootView: AccountsView(store: store, updaterController: updaterController))
             window.center(); accountsWindow = window
         }
         NSApplication.shared.activate(ignoringOtherApps: true)

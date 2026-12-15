@@ -1,0 +1,78 @@
+.faq, .footer {
+  color: #201515;
+  border-top: 1px solid;
+}
+
+.faq {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 5vw;
+  padding: clamp(48px, 7vw, 120px) 6%;
+  background: #fff9ee;
+}
+
+.faq h2 {
+  margin: 0;
+  font: 350 clamp(44px, 5vw, 96px)/.98 "Newsreader Variable", Georgia, serif;
+  letter-spacing: -.06em;
+}
+
+.faq details { border-bottom: 1px solid; }
+.faq details:first-child { border-top: 1px solid; }
+
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 1em 0;
+  font-size: clamp(17px, 1.45vw, 25px);
+  font-weight: 550;
+  letter-spacing: -.035em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary span {
+  flex: none;
+  width: .9em;
+  height: .9em;
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+
+.faq details[open] span { background-size: 100% 2px, 0 0; }
+.faq summary:hover span { color: #ff590f; }
+
+.faq p {
+  max-width: 58ch;
+  margin: 0 1.8em 1.5em 0;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.footer, .footer nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 2.5vw;
+}
+
+.footer {
+  justify-content: space-between;
+  padding: 28px 6%;
+  background: #ff590f;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.footer strong { font-size: 35px; letter-spacing: -.06em; }
+.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 850px) {
+  .faq { grid-template-columns: 1fr; gap: 28px; }
+  .faq h2 { font-size: clamp(38px, 10vw, 64px); }
+  .footer nav { display: grid; grid-template-columns: auto auto; gap: 14px 24px; }
+}

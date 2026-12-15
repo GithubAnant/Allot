@@ -54,6 +54,7 @@
 "Remove" = "हटाएँ";
 "Done" = "हो गया";
 "Restore discovered accounts" = "खोजे गए खाते वापस लाएँ";
+"Check for Updates" = "अपडेट की जाँच करें";
 "Install the provider CLI first." = "पहले प्रदाता की CLI इंस्टॉल करें।";
 "Enter an account name." = "खाते का नाम दर्ज करें।";
 "Finish sign-in in your browser, then refresh." = "ब्राउज़र में साइन इन पूरा करें, फिर रीफ़्रेश करें।";

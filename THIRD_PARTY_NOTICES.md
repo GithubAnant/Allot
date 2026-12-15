@@ -11,3 +11,7 @@ This project is independent of the AI providers shown in its interface. Names an
 | esbuild (development only) | [evanw/esbuild](https://github.com/evanw/esbuild) | MIT, Evan Wallace |
 
 Original T3 source copies, adapted modules and a source hash manifest are in `tools/t3-source/`. Native Swift filesystem/network code and SwiftUI views replace the upstream host and web UI. The graph is omitted. The application uses macOS JavaScriptCore to execute the bundled pure usage logic; Node and esbuild are only used when regenerating that bundle.
+
+## Sparkle
+
+[ Sparkle 2.11.0 ](https://github.com/sparkle-project/Sparkle) provides update checks and archive verification. [License](docs/SPARKLE-LICENSE.txt).

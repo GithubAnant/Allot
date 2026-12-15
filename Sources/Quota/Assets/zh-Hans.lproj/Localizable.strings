@@ -54,6 +54,7 @@
 "Remove" = "移除";
 "Done" = "完成";
 "Restore discovered accounts" = "恢复发现的账户";
+"Check for Updates" = "检查更新";
 "Install the provider CLI first." = "请先安装提供商CLI。";
 "Enter an account name." = "请输入账户名称。";
 "Finish sign-in in your browser, then refresh." = "请在浏览器中完成登录，然后刷新。";

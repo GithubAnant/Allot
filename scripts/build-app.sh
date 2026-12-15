@@ -9,7 +9,10 @@ app="$staging/Allot.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$staging/Quota.iconset"
 cp "$binary_dir/Quota" "$app/Contents/MacOS/Quota"
 ditto "$binary_dir/Quota_Quota.bundle" "$app/Contents/Resources/Quota_Quota.bundle"
-cp docs/T3-LICENSE.txt docs/GEIST-LICENSE.txt docs/PROVIDER-ICONS-LICENSE.txt docs/LITELLM-LICENSE.txt "$app/Contents/Resources/"
+mkdir -p "$app/Contents/Frameworks"
+framework=$(find .build/artifacts -path "*/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" -print -quit)
+ditto "$framework" "$app/Contents/Frameworks/Sparkle.framework"
+cp docs/SPARKLE-LICENSE.txt docs/T3-LICENSE.txt docs/GEIST-LICENSE.txt docs/PROVIDER-ICONS-LICENSE.txt docs/LITELLM-LICENSE.txt "$app/Contents/Resources/"
 swiftc -O -parse-as-library Sources/Quota/AllotMark.swift scripts/AppIcon.swift -o "$staging/render-icon"
 "$staging/render-icon" "$staging/Quota.iconset"
 iconutil -c icns "$staging/Quota.iconset" -o "$app/Contents/Resources/AppIcon.icns"
@@ -22,10 +25,15 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>app.quota.monitor</string>
 <key>CFBundleExecutable</key><string>Quota</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.0.0</string>
+<key>CFBundleShortVersionString</key><string>2.1.0</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string><string>de</string><string>hi</string><string>ja</string><string>zh-Hans</string></array>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleVersion</key><string>12</string>
+<key>SUFeedURL</key><string>https://github.com/GithubAnant/Allot/releases/latest/download/appcast.xml</string>
+<key>SUPublicEDKey</key><string>HwG7P5dZXDoFOYAX+FnDabF3kiMXDNLz7ZFeE2BZWBo=</string>
+<key>SUEnableAutomaticChecks</key><true/>
+<key>SUAutomaticallyUpdate</key><false/>
+<key>SUVerifyUpdateBeforeExtraction</key><true/>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
@@ -34,7 +42,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 codesign --force --sign - "$app"
-codesign --verify --strict "$app"
+codesign --verify --deep --strict "$app"
 if [[ -d "$PWD/dist/Allot.app" ]]; then
   mv "$PWD/dist/Allot.app" "$staging/previous-Allot.app"
 fi

@@ -54,6 +54,7 @@
 "Remove" = "Remove";
 "Done" = "Done";
 "Restore discovered accounts" = "Restore discovered accounts";
+"Check for Updates" = "Check for Updates";
 "Install the provider CLI first." = "Install the provider CLI first.";
 "Enter an account name." = "Enter an account name.";
 "Finish sign-in in your browser, then refresh." = "Finish sign-in in your browser, then refresh.";

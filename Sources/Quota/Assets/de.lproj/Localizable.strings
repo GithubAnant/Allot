@@ -54,6 +54,7 @@
 "Remove" = "Entfernen";
 "Done" = "Fertig";
 "Restore discovered accounts" = "Erkannte Konten wiederherstellen";
+"Check for Updates" = "Nach Updates suchen";
 "Install the provider CLI first." = "Zuerst die Anbieter-CLI installieren.";
 "Enter an account name." = "Kontonamen eingeben.";
 "Finish sign-in in your browser, then refresh." = "Im Browser anmelden, dann aktualisieren.";

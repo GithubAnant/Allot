@@ -1,11 +1,15 @@
+import Combine
+import Sparkle
 import SwiftUI
 
 struct AccountsView: View {
     @Bindable var store: T3Store
+    var updaterController: SPUStandardUpdaterController? = nil
     @State private var provider = T3Provider.codex
     @State private var name = ""
     @State private var signingIn = false
     @State private var message: String?
+    @State private var canCheckForUpdates = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(L.text("Accounts")).font(.quota(18, .medium))
@@ -47,9 +51,18 @@ struct AccountsView: View {
                 Link(L.text("Install Codex CLI"), destination: URL(string: "https://developers.openai.com/codex/cli/")!)
                 Link(L.text("Install Claude Code"), destination: URL(string: "https://code.claude.com/docs/en/setup")!)
             }
-            Button(L.text("Restore discovered accounts")) {
-                do { try store.restoreAccounts() } catch { message = error.localizedDescription }
-            }.disabled(signingIn)
+            HStack {
+                Button(L.text("Restore discovered accounts")) {
+                    do { try store.restoreAccounts() } catch { message = error.localizedDescription }
+                }.disabled(signingIn)
+                if let updaterController {
+                    Button(L.text("Check for Updates")) { updaterController.checkForUpdates(nil) }
+                        .disabled(!canCheckForUpdates)
+                        .onReceive(updaterController.updater.publisher(for: \.canCheckForUpdates)) {
+                            canCheckForUpdates = $0
+                        }
+                }
+            }
             Text(L.text("Removing an account stops tracking it. Saved sign-ins and history stay on this Mac.")).font(.quota(9)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
         }.padding(20).frame(width: 420, height: 500)
             .background(Color.panel).foregroundStyle(Color(white: 0.8)).font(.quota(11)).preferredColorScheme(.dark)

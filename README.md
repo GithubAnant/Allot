@@ -33,7 +33,9 @@ Native, compact and dark. Refreshes automatically. Multiple Claude and Codex acc
 
 ### Get Allot
 
-macOS 14+, Swift 6 and Xcode command-line tools.
+[Download for Mac](https://github.com/GithubAnant/Allot/releases/latest/download/Allot.zip) · [Installation and updates](docs/INSTALL.md)
+
+Building from source requires macOS 14+, Swift 6 and Xcode command-line tools.
 
 ```sh
 git clone https://github.com/GithubAnant/Allot.git

@@ -19,3 +19,7 @@ docs/build-receipt.json
 *.app/
 *.dSYM/
 .swiftpm/
+.vercel/
+website/node_modules/
+website/.next/
+website/out/

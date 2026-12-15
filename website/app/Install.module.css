@@ -1,0 +1,73 @@
+.install {
+  background: #201515;
+  color: #fff9ee;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 6vw;
+  padding: clamp(64px, 8vw, 160px) 6%;
+}
+
+.install h2 {
+  font: 350 clamp(56px, 7.4vw, 160px)/.98 "Newsreader Variable", Georgia, serif;
+  letter-spacing: -.067em;
+  margin: 0 0 .3em -.04em;
+}
+
+.install h2 span, .instructions li::marker, .instructions summary::marker {
+  color: #ff590f;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 24px;
+  height: 54px;
+  background: #ff590f;
+  color: #201515;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.download span { font-size: 22px; }
+.download:hover, .command button:hover { background: #fff9ee; color: #201515; }
+
+.instructions {
+  min-width: 0;
+  font-size: clamp(17px, 1.35vw, 24px);
+  line-height: 1.5;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+.instructions ol { margin: 0; padding-left: 1.4em; list-style: decimal-leading-zero; }
+.instructions li { padding-left: .65em; margin-bottom: 1em; }
+.instructions li::marker { font-weight: 600; font-size: .8em; }
+.instructions a { text-decoration: underline; text-underline-offset: 4px; }
+.instructions p { font-size: .85em; color: #e1d4c7; }
+.instructions details { margin-top: 24px; border-top: 1px solid #fff9ee40; padding-top: 20px; }
+.instructions summary { cursor: pointer; font-weight: 550; }
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  background: #100b0b;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.command code { user-select: all; min-width: 0; }
+.command button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid #fff9ee66;
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+@media (max-width: 800px) {
+  .install { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .install h2 { font-size: 13vw; }
+}
