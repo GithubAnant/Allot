@@ -7,7 +7,7 @@ export const metadata = {
   description: "See Claude, Codex and Cursor limits, reset times, token counts and estimated costs in your Mac menu bar.",
   icons: { icon: "/app-icon.png" },
   openGraph: { images: ["/sky.webp"] },
-  metadataBase: new URL("https://allot-mac.vercel.app")
+  metadataBase: new URL("https://allot.anants.studio")
 };
 
 export default function Layout({ children }) {
