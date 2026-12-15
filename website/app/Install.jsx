@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AppleIcon } from "./BrandIcon";
 import styles from "./Install.module.css";
 
 const download = "https://github.com/GithubAnant/Allot/releases/latest/download/Allot.zip";
@@ -22,9 +23,10 @@ export default function Install() {
     <section id="install" className={styles.install} aria-labelledby="install-title">
       <div>
         <h2 id="install-title">Install Allot<span>.</span></h2>
-        <a className={styles.download} href={download}>
-          Download for Mac <span aria-hidden="true">↓</span>
+        <a className="cta download" href={download}>
+          <AppleIcon/> Download for Mac
         </a>
+        <p className={styles.platform}>Free · macOS 14+ · Apple silicon &amp; Intel</p>
       </div>
       <div className={styles.instructions}>
         <ol>

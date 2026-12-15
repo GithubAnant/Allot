@@ -1,7 +1,7 @@
 import styles from "./Faq.module.css";
 
 const questions = [
-  ["Do I need T3 Code?", "No. Allot picks up existing sign-ins from the Claude Code and Codex command-line tools and the Cursor app. Cursor’s live limits work on their own. Its cost and token history requires T3 Code."],
+  ["Which tools can I connect?", "Allot finds your Claude Code and Codex command-line sign-ins and your active Cursor account. Cursor limits work directly. Cursor cost and token totals require imported history."],
   ["Can I track multiple accounts?", "Yes. Open Accounts to add another Claude or Codex sign-in. Each account gets its own usage bar and reset time when available."],
   ["Is the cost shown what I’ll pay?", "No. Allot estimates what the same tokens would cost at API rates. Your subscription price stays separate."],
   ["Does my usage data leave my Mac?", "Allot reads usage history locally and contacts each provider to check your limits. It collects no telemetry and sends no prompts to check usage."],

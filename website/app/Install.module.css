@@ -17,20 +17,7 @@
   color: #ff590f;
 }
 
-.download {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  padding: 0 24px;
-  height: 54px;
-  background: #ff590f;
-  color: #201515;
-  border-radius: 5px;
-  font-weight: 600;
-}
-
-.download span { font-size: 22px; }
-.download:hover, .command button:hover { background: #fff9ee; color: #201515; }
+.command button:hover { background: #fff9ee; color: #201515; }
 
 .instructions {
   min-width: 0;
@@ -71,3 +58,4 @@
   .install { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .install h2 { font-size: 13vw; }
 }
+.platform {font-size: 14px; color: #e1d4c7;}

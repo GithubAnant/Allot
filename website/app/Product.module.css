@@ -106,3 +106,14 @@
     width: min(80vw, 350px);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview img {
+    transition: opacity .28s, transform .45s cubic-bezier(.22,.68,.18,1), visibility .28s;
+  }
+  .preview img[aria-hidden="true"] {
+    opacity: 0;
+    transform: translateY(16px) scale(.96);
+  }
+  .switcher button { transition: border-color .2s, background .2s; }
+}
