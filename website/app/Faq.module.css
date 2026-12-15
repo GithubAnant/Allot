@@ -1,9 +1,5 @@
 .faq {
   color: #201515;
-
-}
-
-.faq {
   display: grid;
   grid-template-columns: 2fr 3fr;
   gap: 5vw;
@@ -18,9 +14,8 @@
 }
 
 
-.list { --indent: 3.1rem; }
-.row { border-bottom: 1px solid #20151535; scroll-margin-top: 32px; }
-.row:first-child { border-top: 1px solid #20151535; }
+.list { margin-top: -1em; }
+.row { scroll-margin-top: 32px; }
 .row button {
   width: 100%;
   background: transparent;
@@ -28,41 +23,37 @@
   text-align: left;
   border: none;
   display: grid;
-  grid-template-columns: var(--indent) 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  padding: 1.05em 0;
+  padding: .85em 0;
   font-size: clamp(17px, 1.5vw, 26px);
   font-weight: 510;
   line-height: 1.25;
   letter-spacing: -.035em;
 }
-.index { font: 13px ui-monospace, monospace; color: #756859; letter-spacing: 0; }
 .expand {
   margin-left: 14px;
   width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: #f0e9dc;
+
 }
 .expand::before, .expand::after {
   content: "";
   grid-area: 1/1;
   background: currentColor;
-  width: 13px;
-  height: 1.5px;
+  width: 16px;
+  height: 2px;
 }
 .expand::after { transform: rotate(90deg); }
-.row button:hover .expand { background: #ffccb0; }
-.row button[aria-expanded=true] .expand { background: #ff6019; }
+.row button:hover .expand, .row button[aria-expanded=true] .expand { color: #e14c00; }
 .row button[aria-expanded=true] .expand::after { transform: rotate(0); }
-.row button[aria-expanded=true] .index { color: #b43c00; }
 .answer { display: grid; grid-template-rows: 0fr; opacity: 0; }
 .answer > div { min-height: 0; overflow: hidden; }
 .answer p {
   max-width: 58ch;
-  margin: 0 2.6rem 1.6em var(--indent);
+  margin: 0 2.6rem 1.2em 0;
   color: #554b45;
   line-height: 1.6;
   text-wrap: pretty;
@@ -71,11 +62,11 @@
 .row button[aria-expanded=true] + .answer { grid-template-rows: 1fr; opacity: 1; }
 @media(prefers-reduced-motion:no-preference) {
   .answer { transition: grid-template-rows .36s cubic-bezier(.25,.7,.25,1), opacity .24s ease; }
-  .expand, .expand::after { transition: transform .28s, background-color .22s; }
+  .expand, .expand::after { transition: transform .28s, color .22s; }
 }
 @media(max-width:850px){
   .faq { grid-template-columns: 1fr; gap: 28px; }
   .faq h2 { font-size: clamp(38px,10vw,64px); }
-  .list { --indent: 2rem; }
+  .list { margin-top: 0; }
   .answer p { margin-right: 0; font-size: 15px; }
 }

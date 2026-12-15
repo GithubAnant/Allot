@@ -31,7 +31,6 @@ export default function Faq() {
             <div key={question} id={index === 0 ? "setup" : undefined} className={styles.row}>
               <button type="button" aria-expanded={open === index} aria-controls={`answer-${index}`}
                 onClick={() => setOpen(open === index ? null : index)}>
-                <span className={styles.index} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 {question}
                 <span className={styles.expand} aria-hidden="true"/>
               </button>

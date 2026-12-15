@@ -1,12 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./Install.module.css";
 
 const command = "xattr -dr com.apple.quarantine /Applications/Allot.app";
 
 export default function Install() {
   const [status, setStatus] = useState("Copy command");
+  const [showHelp, setShowHelp] = useState(false);
+  const help = useRef(null);
+
+  useEffect(() => {
+    if (!showHelp) return;
+    function dismiss(event) {
+      if (event.key === "Escape" || (event.type === "pointerdown" && !help.current?.contains(event.target))) {
+        setShowHelp(false);
+      }
+    }
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", dismiss);
+    };
+  }, [showHelp]);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(command);
@@ -19,7 +37,21 @@ export default function Install() {
 
   return <div id="install" className={styles.install}>
     <div className={styles.hint}>
-      <span>Remove quarantine only after verifying Allot.</span>
+      <div ref={help} className={styles.help}
+        onPointerLeave={event => { if (event.pointerType === "mouse") setShowHelp(false); }}>
+        <span>Only if macOS blocks Allot</span>
+        <button type="button" aria-label="Why run this command?" aria-expanded={showHelp}
+          aria-describedby="quarantine-help"
+          onPointerEnter={event => { if (event.pointerType === "mouse") setShowHelp(true); }}
+          onFocus={event => { if (event.target.matches(":focus-visible")) setShowHelp(true); }}
+          onBlur={() => setShowHelp(false)}
+          onClick={event => setShowHelp(event.nativeEvent.pointerType === "mouse" || !showHelp)}><span>?</span></button>
+        <span role="tooltip" id="quarantine-help" hidden={!showHelp}>
+          Apple hasn’t verified Allot, so your Mac may block it on first launch.
+          This command tells macOS to skip its first-open check for Allot.
+          Skip it if Allot opens normally. Verify the download first and never bypass a malware warning.
+        </span>
+      </div>
       <a href="#setup">Install help</a>
     </div>
     <div className={styles.command}>
