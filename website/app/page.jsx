@@ -42,7 +42,7 @@ export default function Home() {
             {tilt ? <><strong className="provider" style={{rotate: `${tilt}deg`}}>
               <img src={`/providers/${name.toLowerCase()}.png`} alt=""/>
               {name}
-            </strong>{word.slice(name.length)}</> : word + " "}
+            </strong>{word.slice(name.length)}</> : word}{" "}
           </span>;
         })}</p>
         <a className="cta" href="#product">Try the preview <span aria-hidden="true">↓</span></a>

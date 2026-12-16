@@ -65,6 +65,12 @@ export default function Product() {
             ))}
           </g>
         </svg>
+        <div className={styles.menuBar} role="img" aria-label="Allot in the Mac menu bar, above its open usage panel">
+          <img src="/menubar/mac-apple.png" alt=""/>
+          <img className={styles.mark} src="/menubar/allot-item.png" alt=""/>
+          <img src="/menubar/mac-status.png" alt=""/>
+          <img src="/menubar/mac-hour.png" alt=""/>
+        </div>
         <div className={styles.panel}>
           {views.map(view => (
             <img key={view.name} src={view.image} alt={view.alt}
