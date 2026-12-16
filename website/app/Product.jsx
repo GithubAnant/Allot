@@ -7,21 +7,21 @@ const views = [
   {
     name: "Limits",
     icon: "M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6",
-    image: "/limits.png",
+    image: "/limits.webp",
     alt: "Remaining allowances and reset times for Codex, Claude and Cursor",
     benefit: "See how much you have left on each plan and when each limit resets.",
   },
   {
     name: "Cost",
     icon: "M12 2v20m4-15H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H7",
-    image: "/cost.png",
+    image: "/cost.webp",
     alt: "Estimated API costs by provider and model over 30 days",
     benefit: "Compare estimated API costs across providers and individual models.",
   },
   {
     name: "Tokens",
     icon: "m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5",
-    image: "/tokens.png",
+    image: "/tokens.webp",
     alt: "Total tokens processed and a breakdown by provider and model",
     benefit: "Compare token counts by model, from today to your full history.",
   },
@@ -56,30 +56,9 @@ export default function Product() {
         </div>
       </div>
       <div className={styles.preview}>
-        <svg className={styles.rays} viewBox="0 0 720 720" aria-hidden="true">
-          <circle cx="360" cy="360" r="280" fill="#ff590f"/>
-          <g stroke="currentColor" strokeWidth="1">
-            {Array.from({length:48}, (_,i) => (
-              <path key={i} transform={`rotate(${i*7.5} 360 360)`}
-                d={`M360 90V${i % 3 === 0 ? 4 : 38}`}/>
-            ))}
-          </g>
-        </svg>
-        <div className={styles.menuBar} role="img" aria-label="Allot in the Mac menu bar, above its open usage panel">
-          <div className={styles.leftControls}>
-            <img src="/menubar/mac-system.png" alt=""/>
-          </div>
-          <div className={styles.mark}>
-            <img src="/menubar/allot-item.png" alt=""/>
-          </div>
-          <div className={styles.rightControls}>
-            <img src="/menubar/mac-status.png" alt=""/>
-          </div>
-          <img className={styles.clock} src="/menubar/mac-hour.png" alt=""/>
-        </div>
         <div className={styles.panel}>
           {views.map(view => (
-            <img key={view.name} src={view.image} alt={view.alt}
+            <img key={view.name} src={view.image} alt={`Allot in the Mac menu bar. ${view.alt}`}
               aria-hidden={active !== view} fetchPriority="low" />
           ))}
           <div className={styles.tabs} role="group" aria-label="Menu bar preview">

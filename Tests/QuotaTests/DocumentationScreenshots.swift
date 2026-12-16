@@ -60,6 +60,10 @@ final class DocumentationScreenshots: XCTestCase {
             T3ModelTotals(model: "claude-haiku-4-5", provider: "claude", costUsd: 13.15, totalTokens: 1_800_000, unpricedRecords: 0, records: 150),
             T3ModelTotals(model: "composer-1", provider: "cursor", costUsd: 5.6, totalTokens: 700_000, unpricedRecords: 0, records: 150)
         ], costQuality: T3CostQuality(providerReportedShare: 0.08, modelPricedShare: 0.92, unpricedShare: 0, cacheSavingsUsd: 12.8))
+        if ProcessInfo.processInfo.environment["ALLOT_CAPTURE_MENU_BAR"] == "1" {
+            try captureMenuBar(store, directory: directory)
+            return
+        }
         for metric in T3Metric.allCases {
             store.metric = metric
             let host = NSHostingView(rootView: PanelView(store: store, close: {}))
@@ -86,5 +90,67 @@ final class DocumentationScreenshots: XCTestCase {
         let accountsBitmap = try XCTUnwrap(accountsHost.bitmapImageRepForCachingDisplay(in: accountsHost.bounds))
         accountsHost.cacheDisplay(in: accountsHost.bounds, to: accountsBitmap)
         try XCTUnwrap(accountsBitmap.representation(using: .png, properties: [:])).write(to: directory.appendingPathComponent("accounts.png"))
+    }
+
+    /// Capture the actual status item and NSPopover with documentation fixtures.
+    /// A temporary wallpaper window keeps other apps out of the shot.
+    @MainActor private func captureMenuBar(_ store: T3Store, directory: URL) throws {
+        NSApp.setActivationPolicy(.accessory)
+        func pump(_ duration: TimeInterval) {
+            let end = Date().addingTimeInterval(duration)
+            while Date() < end {
+                if let event = NSApp.nextEvent(matching: .any, until: end, inMode: .default, dequeue: true) {
+                    NSApp.sendEvent(event)
+                }
+                NSApp.updateWindows()
+            }
+        }
+        let screen = try XCTUnwrap(NSScreen.screens.first)
+        let wallpaper = try XCTUnwrap(NSImage(contentsOfFile: "/System/Library/CoreServices/DefaultDesktop.heic"))
+        final class DesktopWindow: NSWindow { override var canBecomeKey: Bool { true } }
+        let backdrop = DesktopWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let view = NSImageView(frame: screen.frame)
+        view.image = wallpaper
+        view.imageScaling = .scaleAxesIndependently
+        backdrop.contentView = view
+        backdrop.level = .floating
+        NSApp.activate(ignoringOtherApps: true)
+        backdrop.makeKeyAndOrderFront(nil)
+        pump(0.25)
+        let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+        let anchor = try XCTUnwrap(windows.compactMap { window -> CGRect? in
+            guard let owner = window[kCGWindowOwnerName as String] as? String, ["Allot","Quota"].contains(owner),
+                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds), rect.minY == 0, rect.width < 80,
+                  rect.midX < screen.frame.width else { return nil }
+            return CGRect(x: rect.minX, y: screen.frame.height - rect.height, width: rect.width, height: rect.height)
+        }.first)
+        let popover = NSPopover()
+        popover.animates = false
+        let host = NSHostingController(rootView: PanelView(store: store, close: {}))
+        host.sizingOptions = [.preferredContentSize]
+        popover.contentViewController = host
+        defer {
+            popover.close()
+            backdrop.orderOut(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        guard anchor.midX > screen.frame.minX + 245, anchor.midX < screen.frame.maxX - 220 else { throw UsageFailure("Menu item off screen") }
+        let x = Int(anchor.midX) - 245
+        let width = min(Int(screen.frame.maxX) - x, 830)
+        let y = Int(NSScreen.screens[0].frame.height - screen.frame.maxY)
+        for metric in [T3Metric.limits, .cost, .tokens] {
+            store.metric = metric
+            if !popover.isShown { popover.show(relativeTo: anchor, of: view, preferredEdge: .minY) }
+            pump(1.6)
+            let frame = try XCTUnwrap(host.view.window?.frame)
+            print("Menu capture:", anchor, frame, x, width)
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            task.arguments = ["-x", "-R\(x),\(y),\(width),760", directory.appendingPathComponent(metric.rawValue.lowercased()+".png").path]
+            try task.run()
+            task.waitUntilExit()
+            XCTAssertEqual(task.terminationStatus, 0)
+        }
     }
 }
