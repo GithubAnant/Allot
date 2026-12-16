@@ -6,7 +6,7 @@ import ScrollScene from "./ScrollScene";
 import Skyline from "./Skyline";
 
 const repo = "https://github.com/GithubAnant/Allot";
-const providers = ["Claude", "Codex", "Cursor", "Antigravity", "OpenCode"];
+const tilts = { Claude: -4, Codex: 3, Cursor: -2.5, Antigravity: 2, OpenCode: -3 };
 const line = "See what’s left in Claude, Codex, Cursor, Antigravity and OpenCode without leaving your work.".split(" ");
 
 export default function Home() {
@@ -37,10 +37,11 @@ export default function Home() {
       <section aria-label="Supported tools">
         <p>{line.map((word, i) => {
           const name = word.replace(",", "");
-          return <span className={providers.includes(name) ? "providerWord" : undefined} key={i} style={{"--word": i / line.length}}>
-            {providers.includes(name) ? <><strong className="provider">
+          const tilt = tilts[name];
+          return <span className={tilt ? "providerWord" : undefined} key={i} style={{"--word": i / line.length}}>
+            {tilt ? <><strong className="provider" style={{rotate: `${tilt}deg`}}>
               <img src={`/providers/${name.toLowerCase()}.png`} alt=""/>
-              {name === "OpenCode" ? "OpenCode Go" : name}
+              {name}
             </strong>{word.slice(name.length)}</> : word + " "}
           </span>;
         })}</p>
