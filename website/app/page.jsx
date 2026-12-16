@@ -4,7 +4,6 @@ import Details from "./Details";
 import { AppleIcon, GitHubIcon } from "./BrandIcon";
 import ScrollScene from "./ScrollScene";
 import Skyline from "./Skyline";
-import Foreground from "./Foreground";
 
 const repo = "https://github.com/GithubAnant/Allot";
 const line = "Check your remaining limits, see when they reset, and compare token counts and estimated costs across accounts.".split(" ");
@@ -30,7 +29,6 @@ export default function Home() {
             <Install/>
           </div>
         </div>
-        <Foreground/>
         <div className="curtain" aria-hidden="true"/>
       </section>
     </ScrollScene>

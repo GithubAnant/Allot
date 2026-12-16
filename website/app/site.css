@@ -43,7 +43,6 @@ button{font:inherit;cursor:pointer}
 .download svg{margin-top:-3px}
 .github{background:#201515;color:#fff9ee}
 .cta:hover{background:#fff9ee;color:#201515}
-.ridge{position:absolute;width:100%;bottom:-1px;left:0;display:none;pointer-events:none}
 .curtain{background:linear-gradient(transparent 0%,#201515 75%);top:85%;height:26%}
 .story section{
   display:flex;align-items:center;justify-content:center;flex-direction:column;
@@ -94,7 +93,6 @@ button{font:inherit;cursor:pointer}
     .heroActions{opacity:clamp(0,3.4 - var(--progress) * 6,1)}
     .journey[data-past] .heroActions{visibility:hidden}
     .journey[data-past] .heroActions:focus-within{visibility:visible;opacity:1}
-    .ridge{display:block;transform:translateY(clamp(0%,200% - var(--progress) * 320%,105%))}
     .curtain{top:0;height:100%;background:linear-gradient(180deg,transparent 20%,#201515 98%);transform:translateY(clamp(0%,270% - var(--progress) * 345%,100%))}
     .sky::after{content:"";position:absolute;inset:0;background:#201515;pointer-events:none;opacity:var(--cover)}
     .story{height:157svh;position:relative;margin-top:-24svh;background:transparent;pointer-events:none}
@@ -105,6 +103,5 @@ button{font:inherit;cursor:pointer}
   @media(max-width:760px) and (min-height:600px){
     .journey{height:170svh}
     .story{height:142svh}
-    .ridge{width:180%;left:-72%}
   }
 }
