@@ -7,7 +7,7 @@ import Skyline from "./Skyline";
 
 const repo = "https://github.com/GithubAnant/Allot";
 const tilts = { Claude: -4, Codex: 3, Cursor: -2.5, Antigravity: 2, OpenCode: -3 };
-const line = "See what’s left in Claude, Codex, Cursor, Antigravity and OpenCode without leaving your work.".split(" ");
+const line = "See what’s left in Claude, Codex, Cursor, Antigravity and OpenCode right from your Mac’s menu bar.".split(" ");
 
 export default function Home() {
   return <main id="top">
