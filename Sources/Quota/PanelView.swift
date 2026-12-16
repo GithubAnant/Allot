@@ -82,7 +82,7 @@ struct PanelView: View {
             return min(650, max(360, CGFloat(246 + providers * 51 + models * 28)))
         }
         let rows = store.pools.reduce(0) { $0 + $1.windows.reduce(0) { $0 + max(1, $1.segments.compactMap { $0 }.count) } }
-        return min(740, max(220, CGFloat(110 + store.pools.count * 35 + rows * 90 + warnings.count * 40)))
+        return min(740, max(220, CGFloat(110 + store.pools.count * 35 + rows * 78 + warnings.count * 20)))
     }
     var body: some View {
         VStack(spacing: 0) {
@@ -131,10 +131,8 @@ struct PanelView: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle").font(.system(size: 10))
                 Text(warning.0 + ": " + L.text("Usage unavailable. Check the account sign-in.")).help(warning.1).font(.quota(10)).fixedSize(horizontal: false, vertical: true)
-            }.foregroundStyle(Color(red: 0.98, green: 0.73, blue: 0.15)).padding(.horizontal, 11).padding(.vertical, 10)
+            }.foregroundStyle(Color(red: 0.98, green: 0.73, blue: 0.15))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(red: 0.13, green: 0.085, blue: 0.01), in: RoundedRectangle(cornerRadius: 5))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color(red: 0.35, green: 0.24, blue: 0.01), lineWidth: 0.5))
         }
     }
     @ViewBuilder private var usage: some View {
@@ -241,8 +239,7 @@ struct LimitWindowRow: View {
                 }
             }
             if let description = window.description, !(driver == "cursor" && window.id == "apiPercentUsed") { Text(L.text(description)).font(.quota(9)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
-        }.padding(.horizontal, 12).padding(.vertical, 12)
-            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.line.opacity(0.8), lineWidth: 0.5))
+        }.padding(.vertical, 6)
     }
 }
 struct LimitSegment: View {
