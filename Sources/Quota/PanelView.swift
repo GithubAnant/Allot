@@ -124,7 +124,7 @@ struct PanelView: View {
                     }
                     Spacer()
                 }
-                ForEach(pool.windows) { window in LimitWindowRow(window: window, driver: pool.driver) }
+                ForEach(pool.windows) { window in LimitWindowRow(window: window, pool: pool, accounts: store.limitAccounts) }
             }
         }
         ForEach(Array(warnings.enumerated()), id: \.offset) { _, warning in
@@ -209,7 +209,9 @@ struct PanelView: View {
 
 struct LimitWindowRow: View {
     let window: T3PoolWindow
-    let driver: String
+    let pool: T3Pool
+    let accounts: [String: T3LimitAccount]
+    private var driver: String { pool.driver }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 14) {
@@ -232,7 +234,7 @@ struct LimitWindowRow: View {
                                         Text("\(Int(segment.remaining))% " + L.text("left")).monospacedDigit()
                                     }.font(.quota(9))
                                 }
-                                LimitSegment(segment: segment, driver: driver, multiple: false)
+                                LimitSegment(segment: segment, pool: pool, credits: accounts[segment.key]?.limits.resetCredits)
                             }
                         } else { Text(L.text("No limits reported.")).font(.quota(9)).foregroundStyle(Color.muted) }
                     }
@@ -245,8 +247,10 @@ struct LimitWindowRow: View {
 }
 struct LimitSegment: View {
     let segment: T3Segment
-    let driver: String
-    let multiple: Bool
+    let pool: T3Pool
+    let credits: T3Credits?
+    private var driver: String { pool.driver }
+    @State private var showingResets = false
     private var resetHelp: String {
         let remaining = segment.name + ": \(Int(segment.remaining))% " + L.text("left")
         guard let date = T3Date.parse(segment.reset) else { return remaining }
@@ -271,18 +275,30 @@ struct LimitSegment: View {
                     Rectangle().fill(Color.panel).frame(width: 6).offset(x: x - 3)
                     Rectangle().fill(Color(white: 0.7)).frame(width: 1, height: 20).offset(x: x)
                 }
-                HStack(spacing: 3) {
-                    if multiple { Text(segment.name).lineLimit(1).font(.quota(8)) }
-                    Spacer(minLength: 0)
-                    TimelineView(.periodic(from: .now, by: 30)) { context in
-                        HStack(spacing: 4) {
-                            if let label = T3Format.reset(segment.reset, now: context.date) { Text(label) }
-                            if segment.credits > 0 { Image(systemName: "ticket"); Text("\(segment.credits)") }
-                        }.font(.quota(10, .medium)).monospacedDigit().foregroundStyle(Color(white: 0.88))
-                            .padding(.horizontal, 6).padding(.vertical, 3)
-                            .background(Color.panel.opacity(0.96), in: RoundedRectangle(cornerRadius: 3))
-                    }
-                }.padding(.horizontal, 4)
+                if segment.reset != nil || credits != nil || segment.credits > 0 {
+                    HStack {
+                        Spacer(minLength: 0)
+                        Button { showingResets.toggle() } label: {
+                            TimelineView(.periodic(from: .now, by: 30)) { context in
+                                HStack(spacing: 4) {
+                                    if let label = T3Format.reset(segment.reset, now: context.date) { Text(label) }
+                                    if segment.credits > 0 || (segment.reset == nil && credits != nil) {
+                                        Image(systemName: "ticket")
+                                        Text("\(segment.credits)")
+                                    }
+                                    Image(systemName: "chevron.down").font(.system(size: 7, weight: .medium))
+                                }.font(.quota(10, .medium)).monospacedDigit().foregroundStyle(Color(white: 0.88))
+                                    .padding(.horizontal, 6).padding(.vertical, 3)
+                                    .background(Color.panel.opacity(0.96), in: RoundedRectangle(cornerRadius: 3))
+                            }
+                        }
+                        .accessibilityLabel(L.text("Reset details") + " · " + resetHelp)
+                        .help(resetHelp)
+                        .popover(isPresented: $showingResets) {
+                            ResetDetails(segment: segment, pool: pool, credits: credits)
+                        }
+                    }.padding(.horizontal, 4)
+                }
             }.clipShape(RoundedRectangle(cornerRadius: 3))
         }.frame(height: 24)
             .help(resetHelp)

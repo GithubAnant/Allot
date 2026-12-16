@@ -69,3 +69,7 @@
 "No accounts connected." = "No hay cuentas conectadas.";
 "All" = "Todo";
 "All time" = "Todo el tiempo";
+"Reset details" = "Detalles de reinicio";
+"Upcoming resets" = "Próximos reinicios";
+"Banked resets" = "Reinicios disponibles";
+"Next expires %@" = "El próximo vence el %@";

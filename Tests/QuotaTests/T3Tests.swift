@@ -99,9 +99,10 @@ final class T3Tests: XCTestCase {
         let row: [Any] = [now, 0, 0, 2, 0, 0, 1, 0, "key", NSNull(), 0]
         let cache: [String: Any] = ["version": 11, "models": ["test"], "sessions": ["s"], "files": ["missing-transcript": ["p": "codex", "s": 1, "m": now, "r": [row], "t": []]]]
         try JSONSerialization.data(withJSONObject: cache).write(to: url)
-        let history = T3History(source: T3Source(directory: directory))
-        let first = try await history.summary(days: 1)
+        let history = T3History(source: T3Source(directory: directory, localAccounts: LocalAccounts(directory: directory), homeDirectory: directory))
+        let first = try await history.summary(days: 7)
         XCTAssertEqual(first.0.totalTokens, 3)
+        _ = try await history.summary(days: 1)
         try Data("{}".utf8).write(to: url)
         let next = try await history.summary(days: 7)
         XCTAssertEqual(next.0.totalTokens, 3)

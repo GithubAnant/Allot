@@ -17,6 +17,10 @@ The official provider CLIs are required for Claude/Codex authentication and quot
 
 Gemini CLI, GitHub Copilot, Windsurf, Perplexity and standalone Grok subscription limits are **not implemented**. The app does not substitute developer API spending for subscription quota.
 
+## Reset details
+
+Click a countdown in Limits to see that account’s scheduled resets. When Codex reports banked resets, the same popover shows the count and the next available credit’s expiry. A missing count stays hidden. Allot never redeems credits.
+
 ## What the numbers mean
 
 - **Cost is an API-equivalent estimate, not your subscription bill.** An offline LiteLLM price snapshot is bundled ([source revision](MODEL-RATES-SOURCE.json)); optional T3 rates, aliases and overrides take precedence. Snapshot prices may become stale; missing models remain unpriced.

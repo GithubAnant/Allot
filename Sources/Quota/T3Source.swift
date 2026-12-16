@@ -155,7 +155,7 @@ struct T3LimitReader: Sendable {
     }
     static func clamp(_ percent: Double) -> Double { min(100, max(0, percent)) }
     static func codex(_ data: Data) throws -> T3Limits {
-        guard let envelope = try JSONSerialization.jsonObject(with: data) as? [String: Any], let result = envelope["result"] as? [String: Any], let snapshot = result["rateLimits"] as? [String: Any] else { throw UsageFailure("Codex could not read usage limits.") }
+        guard let envelope = try JSONSerialization.jsonObject(with: data) as? [String: Any], let result = envelope["result"] as? [String: Any], let snapshot = (result["rateLimitsByLimitId"] as? [String: [String: Any]])?["codex"] ?? result["rateLimits"] as? [String: Any] else { throw UsageFailure("Codex could not read usage limits.") }
         var windows: [T3Window] = []
         let monthly = ["free", "go"].contains(snapshot["planType"] as? String ?? "")
         for (id, fallback) in [("primary", monthly ? 43200 : 300), ("secondary", 10080)] {
@@ -169,8 +169,18 @@ struct T3LimitReader: Sendable {
         if let member = snapshot["individualLimit"] as? [String: Any], let remaining = member["remainingPercent"] as? Double {
             windows.append(T3Window(id: "individual", kind: "monthly", label: "Monthly credit limit", usedPercent: clamp(100 - remaining), resetsAt: (member["resetsAt"] as? Double).map { T3Date.iso(Date(timeIntervalSince1970: $0)) }))
         }
-        let credits = (result["rateLimitResetCredits"] as? [String: Any])?["availableCount"] as? Int
-        return T3Limits(checkedAt: T3Date.iso(), windows: windows, resetCredits: credits.map { T3Credits(availableCount: max(0, $0)) })
+        var credits: T3Credits?
+        if let report = result["rateLimitResetCredits"] as? [String: Any], let count = report["availableCount"] as? Int {
+            let items = report["credits"] as? [[String: Any]] ?? []
+            let expiry = items.compactMap { item -> Double? in
+                guard item["status"] as? String == "available", let seconds = item["expiresAt"] as? Double,
+                      seconds > 0, seconds < 253402300800 else { return nil }
+                return seconds
+            }.min()
+            credits = T3Credits(availableCount: max(0, count),
+                                nextExpiresAt: count > 0 ? expiry.map { T3Date.iso(Date(timeIntervalSince1970: $0)) } : nil)
+        }
+        return T3Limits(checkedAt: T3Date.iso(), windows: windows, resetCredits: credits)
     }
     static func claude(_ data: Data) throws -> T3Limits {
         guard let body = try JSONSerialization.jsonObject(with: data) as? [String: Any], body["rate_limits_available"] as? Bool == true, let rates = body["rate_limits"] as? [String: Any] else { throw UsageFailure("Claude could not read usage limits.") }

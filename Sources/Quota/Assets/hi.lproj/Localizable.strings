@@ -69,3 +69,7 @@
 "No accounts connected." = "कोई खाता जुड़ा नहीं है।";
 "All" = "सभी";
 "All time" = "अब तक";
+"Reset details" = "रीसेट का विवरण";
+"Upcoming resets" = "आगामी रीसेट";
+"Banked resets" = "उपलब्ध रीसेट";
+"Next expires %@" = "अगला रीसेट %@ को समाप्त होगा";

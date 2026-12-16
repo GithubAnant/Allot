@@ -36,7 +36,10 @@ struct T3Window: Codable, Sendable {
     var resetsAt: String?
     var windowDurationMins: Int?
 }
-struct T3Credits: Codable, Sendable { var availableCount: Int }
+struct T3Credits: Codable, Sendable {
+    var availableCount: Int
+    var nextExpiresAt: String?
+}
 struct T3Limits: Codable, Sendable {
     var checkedAt: String
     var windows: [T3Window]

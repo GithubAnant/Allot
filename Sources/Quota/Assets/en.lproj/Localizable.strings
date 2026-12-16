@@ -69,3 +69,7 @@
 "No accounts connected." = "No accounts connected.";
 "All" = "All";
 "All time" = "All time";
+"Reset details" = "Reset details";
+"Upcoming resets" = "Upcoming resets";
+"Banked resets" = "Banked resets";
+"Next expires %@" = "Next expires %@";

@@ -69,3 +69,7 @@
 "No accounts connected." = "Aucun compte connecté.";
 "All" = "Tout";
 "All time" = "Depuis le début";
+"Reset details" = "Détails des réinitialisations";
+"Upcoming resets" = "Prochaines réinitialisations";
+"Banked resets" = "Réinitialisations disponibles";
+"Next expires %@" = "Prochaine expiration le %@";

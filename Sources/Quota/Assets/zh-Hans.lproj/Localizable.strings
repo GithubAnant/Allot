@@ -69,3 +69,7 @@
 "No accounts connected." = "尚未连接账户。";
 "All" = "全部";
 "All time" = "全部时间";
+"Reset details" = "重置详情";
+"Upcoming resets" = "即将重置";
+"Banked resets" = "可用重置次数";
+"Next expires %@" = "下次到期时间 %@";

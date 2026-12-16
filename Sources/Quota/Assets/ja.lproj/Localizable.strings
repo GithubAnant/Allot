@@ -69,3 +69,7 @@
 "No accounts connected." = "接続済みアカウントはありません。";
 "All" = "全期間";
 "All time" = "全期間";
+"Reset details" = "リセットの詳細";
+"Upcoming resets" = "次回のリセット";
+"Banked resets" = "利用可能なリセット";
+"Next expires %@" = "次の有効期限 %@";
