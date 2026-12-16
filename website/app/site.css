@@ -22,23 +22,23 @@ button{font:inherit;cursor:pointer}
 .phase2{opacity:clamp(0,var(--progress) * 6 - 2.25,1)}
 .lit{filter:drop-shadow(0 0 4px #ff993899)}
 .signal{opacity:0}
-.sky::before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 14%,#21172d4a 55%,#21172d40 76%,#20151591)}
+.sky::before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 14%,#241d4075 53%,#241d4045 76%,#20151591)}
 .wordmark,.actions,.cta,.tools{display:flex;align-items:center}
-.wordmark{position:absolute;top:24px;left:3.2%;font-size:clamp(29px,2.65vw,50px);font-weight:680;letter-spacing:-.06em;gap:7px;color:#fff9ee}
+.wordmark{position:absolute;top:24px;left:3.2%;font-size:clamp(29px,2.65vw,50px);font-weight:590;letter-spacing:-.06em;gap:7px;color:#fff9ee}
 .wordmark svg{width:1.25em;height:1.2em;color:#ff590f}
 .intro{
   position:absolute;inset:51% 0 auto;text-align:center;translate:0 -36%;
   display:flex;flex-direction:column;align-items:center;
 }
 .intro h1{
-  font:370 min(10.35vw,17svh)/.98 "Newsreader Variable",Georgia,serif;
-  letter-spacing:-.068em;margin:0 0 .05em -.035em;text-shadow:0 2px 20px #241c4326;
+  font:290 min(10.35vw,17svh)/.98 "Newsreader Variable",Georgia,serif;
+  letter-spacing:-.058em;margin:0 0 .05em -.035em;
 }
 .intro h1 span{display:inline-block}
 .heroActions{display:flex;flex-direction:column;align-items:center}
-.intro p{font-size:clamp(19px,1.7vw,34px);letter-spacing:-.035em;font-weight:510;line-height:1.32;margin:0;text-shadow:0 1px 7px #21162988}
+.intro p{font-size:clamp(19px,1.7vw,34px);letter-spacing:-.035em;font-weight:410;line-height:1.32;margin:0}
 .actions{gap:12px;margin-top:clamp(22px,3.5svh,44px);justify-content:center}
-.cta{display:inline-flex;justify-content:center;gap:10px;border-radius:6px;padding:0 24px;height:52px;font-size:16px;letter-spacing:-.025em;font-weight:590;white-space:nowrap}
+.cta{display:inline-flex;justify-content:center;gap:10px;border-radius:6px;padding:0 24px;height:52px;font-size:16px;letter-spacing:-.025em;font-weight:550;white-space:nowrap}
 .download{background:#ff590f;color:#201515}
 .download svg{margin-top:-3px}
 .github{background:#201515;color:#fff9ee}

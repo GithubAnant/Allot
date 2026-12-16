@@ -1,3 +1,4 @@
+import SmoothScroll from "./SmoothScroll";
 import Install from "./Install";
 import Details from "./Details";
 import { AppleIcon, GitHubIcon } from "./BrandIcon";
@@ -10,6 +11,7 @@ const line = "Check your remaining limits, see when they reset, and compare toke
 
 export default function Home() {
   return <main id="top">
+    <SmoothScroll/>
     <ScrollScene className="journey">
       <section className="sky" aria-label="Allot for Mac">
         <Skyline/>
