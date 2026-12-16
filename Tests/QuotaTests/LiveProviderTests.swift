@@ -15,6 +15,17 @@ final class LiveProviderTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
         print("Live \(provider.label): quota received without T3.")
     }
+    func testOpenCodeWithoutT3() async throws { try await check(.opencode) }
+    func testAntigravityCache() async throws {
+        guard ProcessInfo.processInfo.environment["ALLOT_LIVE_PROVIDER_TESTS"] == "1" else { throw XCTSkip() }
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        guard !Antigravity.databases(in: home).isEmpty else { throw XCTSkip() }
+        let saved = try await Antigravity.read(in: home, now: Date(timeIntervalSince1970: 0))
+        XCTAssertFalse(saved.windows.isEmpty)
+        let current = try? await Antigravity.read(in: home)
+        print("Antigravity cached models:", saved.windows.count, "unexpired:", current?.windows.count ?? 0)
+        XCTAssertTrue(current?.windows.allSatisfy { (T3Date.parse($0.resetsAt) ?? .distantPast) > Date() } ?? true)
+    }
     func testCodexWithoutT3() async throws { try await check(.codex) }
     func testClaudeWithoutT3() async throws { try await check(.claude) }
     func testCursorWithoutT3() async throws { try await check(.cursor) }

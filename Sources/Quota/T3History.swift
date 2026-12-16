@@ -6,6 +6,7 @@ actor T3History {
     private var latest: Date?
     private var engine: T3Engine?
     private var cacheSignature: String?
+    private var hasOpenCode = false
     private var scannedDays: Int?
     private var summaries: [String: (Date, T3Summary, Date?, [String])] = [:]
     private var bundledRates: [String: Any]?
@@ -40,6 +41,14 @@ actor T3History {
         if scan || needsWiderScan {
             let cutoff = days == 0 ? -Double.infinity : Date().addingTimeInterval(-Double(days + 2) * 86400).timeIntervalSince1970 * 1000
             let userHome = source.homeDirectory
+            let database = userHome.appendingPathComponent(".local/share/opencode/opencode.db")
+            if FileManager.default.fileExists(atPath: database.path) || hasOpenCode {
+                do {
+                    let rows = FileManager.default.fileExists(atPath: database.path) ? try OpenCodeHistory.rows(database) : Data("[]".utf8)
+                    let count = try engine.call("loadOpenCodeJSON", json: rows)
+                    hasOpenCode = count != Data("0".utf8)
+                } catch { notices.append("Could not refresh OpenCode history.") }
+            }
             var roots: [(String, URL)] = [("codex", userHome.appendingPathComponent(".codex/sessions")), ("codex", userHome.appendingPathComponent(".codex/archived_sessions")), ("claude", userHome.appendingPathComponent(".claude/projects"))]
             for account in source.accounts() {
                 if let home = account.home, [T3Provider.codex, .claude].contains(account.provider) {
@@ -77,7 +86,7 @@ actor T3History {
         let document = (bundledRates ?? [:]).merging(importedRates) { _, imported in imported }
         let cursorURL = ["usage-cursor-account-cache-v2.json", "usage-cursor-account-cache-v1.json"].map { root.appendingPathComponent($0) }.first { FileManager.default.fileExists(atPath: $0.path) } ?? root.appendingPathComponent("usage-cursor-account-cache-v2.json")
         let cursor = (try? Data(contentsOf: cursorURL)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? NSNull()
-        guard !files.isEmpty || !(cursor is NSNull) else { throw UsageFailure("No usage history found on this Mac.") }
+        guard hasOpenCode || !files.isEmpty || !(cursor is NSNull) else { throw UsageFailure("No usage history found on this Mac.") }
         let now = Date(), calendar = Calendar.current
         let start = days == 0 ? Date(timeIntervalSince1970: 0) : days == 1 ? now.addingTimeInterval(-86400) : calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now))!
         let formatter = DateFormatter(); formatter.locale = Locale(identifier: "en_CA"); formatter.dateFormat = "yyyy-MM-dd"

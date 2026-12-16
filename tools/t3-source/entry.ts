@@ -27,6 +27,23 @@ function parseTranscript(input:any) {
 }
 export function parseTranscriptJSON(json:string) { return JSON.stringify(parseTranscript(JSON.parse(json))); }
 const historyFiles=new Map<string,any>();
+let openCodeRecords:any[] = [];
+export function loadOpenCodeJSON(json:string) {
+ openCodeRecords = [];
+ for (const [timestampMs,sessionId,model,input,read=0,write=0,output,thinking,total,cost] of JSON.parse(json)) {
+  if (!model || !Number.isFinite(timestampMs) || ![input,read??0,write??0,output].every(n=>Number.isFinite(n)&&n>=0)) continue;
+  const cached=read??0, creation=write??0, reasoning=thinking??0;
+  const sum=input+cached+creation+output;
+  // Some integrations include reasoning in output, others report it separately.
+  // Use the reported total when it includes extra tokens absent from the breakdown.
+  const generated=Number.isSafeInteger(total) && total>=sum ? output+(total-sum) : output;
+  if (sum===0 && generated===0) continue;
+  openCodeRecords.push({provider:"opencode",timestampMs,sessionId,model,speed:"standard",dedupeKey:null,
+   reportedCostUsd:cost>0?cost:null,totals:{uncachedInputTokens:input,cachedInputTokens:cached,
+   cacheCreationTokens:creation,outputTokens:generated,reasoningTokens:reasoning}});
+ }
+ return JSON.stringify(openCodeRecords.length);
+}
 export function summaryJSON(json:string) {
  const input=JSON.parse(json);
  const rates=parseRateTable(input.rates);
@@ -34,11 +51,18 @@ export function summaryJSON(json:string) {
  const providers=new Set<string>(); const sessions=new Map<string,Set<string>>();
  for(const file of input.files??historyFiles.values()) {
   for(const record of file.records) {
+   if(record.provider==="opencode" && openCodeRecords.length) continue;
    if(input.provider && record.provider!==input.provider)continue;
    providers.add(record.provider);
    let set=sessions.get(record.provider);if(!set){set=new Set; sessions.set(record.provider,set)}
    if(aggregator.add(record,record.provider)&&record.sessionId)set.add(record.sessionId);
   }
+ }
+ if(openCodeRecords.length && (!input.provider || input.provider==="opencode")) {
+  providers.add("opencode");
+  const set=new Set<string>();
+  sessions.set("opencode",set);
+  for(const record of openCodeRecords) if(aggregator.add(record,"opencode") && record.sessionId)set.add(record.sessionId);
  }
  if(input.cursorCache && (!input.provider || input.provider==='cursor')) for(const cache of decodeCursorAccountCaches(input.cursorCache).values()) {
   providers.add('cursor');

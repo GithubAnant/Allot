@@ -26,7 +26,7 @@ final class T3Store {
         self.source = source; history = T3History(source: source)
         accounts = source.accounts()
         if let data = UserDefaults.standard.data(forKey: "t3-port-summary"), let cached = try? JSONDecoder().decode(T3Summary.self, from: data) { summary = cached }
-        if let data = UserDefaults.standard.data(forKey: "t3-port-limits"), let cached = try? JSONDecoder().decode([String: T3LimitAccount].self, from: data) { limitAccounts = cached.filter { id, _ in accounts.contains { $0.id == id } }; rebuildPools() }
+        if let data = UserDefaults.standard.data(forKey: "t3-port-limits"), let cached = try? JSONDecoder().decode([String: T3LimitAccount].self, from: data) { limitAccounts = cached.filter { id, snapshot in snapshot.driver != "antigravity" && accounts.contains { $0.id == id } }; rebuildPools() }
     }
     func start() {
         timer?.cancel()
@@ -53,10 +53,12 @@ final class T3Store {
                 }
             }
             for await (id, result) in group {
-                guard accounts.contains(where: { $0.id == id }) else { continue }
+                guard let account = accounts.first(where: { $0.id == id }) else { continue }
                 switch result {
                 case .success(let snapshot): limitAccounts[id] = snapshot; errors[id] = nil
-                case .failure(let error): errors[id] = (error as? UsageFailure)?.message ?? "Could not read limits."
+                case .failure(let error):
+                    if account.provider == .antigravity || account.provider == .opencode { limitAccounts[id] = nil }
+                    errors[id] = (error as? UsageFailure)?.message ?? "Could not read limits."
                 }
                 rebuildPools()
             }

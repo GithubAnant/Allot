@@ -20,6 +20,9 @@ struct AccountsView: View {
                         HStack(spacing: 8) {
                             ProviderLogo(provider: account.provider).frame(width: 14, height: 14)
                             Text(account.name).lineLimit(1).help(account.name)
+                            if account.provider == .opencode, let error = store.errors[account.id] {
+                                Image(systemName: "info.circle").foregroundStyle(Color.muted).help(error)
+                            }
                             Spacer()
                             if [.claude, .codex].contains(account.provider) || account.configuration["localDatabase"] != nil {
                                 Button(L.text("Sign in")) { login(account) }.disabled(signingIn)

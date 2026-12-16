@@ -34,6 +34,14 @@ struct T3Source: Sendable {
         if FileManager.default.fileExists(atPath: cursorDatabase.path), !result.contains(where: { $0.provider == .cursor }) {
             result.append(T3Account(id: "cursor-local", provider: .cursor, name: "Cursor", configuration: ["localDatabase": cursorDatabase.path]))
         }
+        let openCodeRoot = homeDirectory.appendingPathComponent(".local/share/opencode")
+        if ["auth.json", "opencode.db"].contains(where: { FileManager.default.fileExists(atPath: openCodeRoot.appendingPathComponent($0).path) }),
+           !result.contains(where: { $0.provider == .opencode && ($0.configuration["serverUrl"] ?? "").isEmpty }) {
+            result.append(T3Account(id: "opencode-local", provider: .opencode, name: "OpenCode Go"))
+        }
+        if !Antigravity.databases(in: homeDirectory).isEmpty, !result.contains(where: { $0.provider == .antigravity }) {
+            result.append(T3Account(id: "antigravity-local", provider: .antigravity, name: "Antigravity"))
+        }
         if let document = try? localAccounts.load() {
             result += document.accounts.map { localAccounts.account($0) }
             result.removeAll { document.hidden.contains($0.id) }
@@ -68,6 +76,9 @@ enum T3HTTP {
         let session = URLSession(configuration: .ephemeral, delegate: T3NoRedirects(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (data, response) = try await session.data(for: request)
+        if url.host == "opencode.ai", (response as? HTTPURLResponse)?.statusCode == 401 {
+            throw UsageFailure("Sign in again in OpenCode to refresh Go limits.")
+        }
         guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode), data.count < 8_000_000,
               let body = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw UsageFailure("Provider could not read usage.") }
         return body
@@ -136,6 +147,7 @@ struct T3LimitReader: Sendable {
             }
             let body = try await T3HTTP.json(URL(string: "https://api2.cursor.sh/aiserver.v1.DashboardService/GetCurrentPeriodUsage")!, token: access, post: true)
             limits = try Self.cursor(body)
+        case .antigravity: limits = try await Antigravity.read(in: source.homeDirectory)
         case .opencode: limits = try await openCode(account)
         default: throw UsageFailure("This account has no subscription limits.")
         }
@@ -195,23 +207,39 @@ struct T3LimitReader: Sendable {
     }
     private func openCode(_ account: T3Account) async throws -> T3Limits {
         if let endpoint = account.configuration["serverUrl"], !endpoint.isEmpty { throw UsageFailure("OpenCode Go could not read usage.") }
-        let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/share/opencode")
+        let base = source.homeDirectory.appendingPathComponent(".local/share/opencode")
         var keys: [String] = []
-        if let data = try? Data(contentsOf: base.appendingPathComponent("auth.json")), let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let row = root["opencode-go"] as? [String: Any], row["type"] as? String == "api", let key = row["key"] as? String { keys.append(key) }
+        if let data = try? Data(contentsOf: base.appendingPathComponent("auth.json")),
+           let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            for id in ["opencode-go", "opencode"] {
+                if let row = root[id] as? [String: Any], row["type"] as? String == "api",
+                   let key = row["key"] as? String, !key.isEmpty { keys.append(key) }
+            }
+        }
         let database = base.appendingPathComponent("opencode.db")
         if FileManager.default.fileExists(atPath: database.path) {
-            for integration in ["opencode", "opencode-go"] {
+            for integration in ["opencode-go", "opencode"] {
                 let query = "SELECT value FROM credential WHERE integration_id = '\(integration)' AND active IS NOT 0 ORDER BY active DESC, time_created DESC, id DESC LIMIT 1"
                 if let data = try? await Command.run("/usr/bin/sqlite3", ["-readonly", database.path, query]), let row = try? JSONSerialization.jsonObject(with: data) as? [String: Any], row["type"] as? String == "key", let key = row["key"] as? String { keys.append(key) }
             }
         }
-        guard let key = keys.first, !key.isEmpty else { throw UsageFailure("OpenCode Go could not read usage.") }
-        let body = try await T3HTTP.json(URL(string: "https://opencode.ai/zen/go/v1/usage")!, token: key)
+        var attempted = Set<String>()
+        var failure = UsageFailure("OpenCode Go could not read usage.")
+        for key in keys where !key.isEmpty && attempted.insert(key).inserted {
+            do {
+                let body = try await T3HTTP.json(URL(string: "https://opencode.ai/zen/go/v1/usage")!, token: key)
+                return try Self.goLimits(body)
+            } catch let error as UsageFailure { failure = error }
+        }
+        throw failure
+    }
+    static func goLimits(_ body: [String: Any]) throws -> T3Limits {
         guard let usage = body["usage"] as? [String: Any] else { throw UsageFailure("OpenCode Go could not read usage.") }
         let windows = [("rolling", "session", "Session", 300), ("weekly", "weekly", "Weekly", 10080), ("monthly", "monthly", "Monthly", 0)].compactMap { id, kind, label, duration -> T3Window? in
             guard let row = usage[id] as? [String: Any], let percent = row["percent"] as? Double else { return nil }
             return T3Window(id: "go_" + id, kind: kind, label: "Go · " + label, usedPercent: Self.clamp(percent), resetsAt: row["resetsAt"] as? String, windowDurationMins: duration > 0 ? duration : nil)
         }
+        guard !windows.isEmpty else { throw UsageFailure("OpenCode Go did not report limits.") }
         return T3Limits(checkedAt: T3Date.iso(), windows: windows)
     }
 }

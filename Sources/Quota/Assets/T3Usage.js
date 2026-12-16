@@ -24,6 +24,7 @@ var T3Usage = (() => {
     cursorRateModel: () => cursorRateModel,
     decodeCacheJSON: () => decodeCacheJSON,
     loadHistoryCacheJSON: () => loadHistoryCacheJSON,
+    loadOpenCodeJSON: () => loadOpenCodeJSON,
     parseTranscriptJSON: () => parseTranscriptJSON,
     poolJSON: () => poolJSON,
     summaryJSON: () => summaryJSON,
@@ -1619,6 +1620,34 @@ var T3Usage = (() => {
     return JSON.stringify(parseTranscript(JSON.parse(json)));
   }
   var historyFiles = /* @__PURE__ */ new Map();
+  var openCodeRecords = [];
+  function loadOpenCodeJSON(json) {
+    openCodeRecords = [];
+    for (const [timestampMs, sessionId, model, input, read = 0, write = 0, output, thinking, total, cost] of JSON.parse(json)) {
+      if (!model || !Number.isFinite(timestampMs) || ![input, read ?? 0, write ?? 0, output].every((n) => Number.isFinite(n) && n >= 0)) continue;
+      const cached = read ?? 0, creation = write ?? 0, reasoning = thinking ?? 0;
+      const sum = input + cached + creation + output;
+      const generated = Number.isSafeInteger(total) && total >= sum ? output + (total - sum) : output;
+      if (sum === 0 && generated === 0) continue;
+      openCodeRecords.push({
+        provider: "opencode",
+        timestampMs,
+        sessionId,
+        model,
+        speed: "standard",
+        dedupeKey: null,
+        reportedCostUsd: cost > 0 ? cost : null,
+        totals: {
+          uncachedInputTokens: input,
+          cachedInputTokens: cached,
+          cacheCreationTokens: creation,
+          outputTokens: generated,
+          reasoningTokens: reasoning
+        }
+      });
+    }
+    return JSON.stringify(openCodeRecords.length);
+  }
   function summaryJSON(json) {
     const input = JSON.parse(json);
     const rates = parseRateTable(input.rates);
@@ -1627,6 +1656,7 @@ var T3Usage = (() => {
     const sessions = /* @__PURE__ */ new Map();
     for (const file of input.files ?? historyFiles.values()) {
       for (const record of file.records) {
+        if (record.provider === "opencode" && openCodeRecords.length) continue;
         if (input.provider && record.provider !== input.provider) continue;
         providers.add(record.provider);
         let set = sessions.get(record.provider);
@@ -1636,6 +1666,12 @@ var T3Usage = (() => {
         }
         if (aggregator.add(record, record.provider) && record.sessionId) set.add(record.sessionId);
       }
+    }
+    if (openCodeRecords.length && (!input.provider || input.provider === "opencode")) {
+      providers.add("opencode");
+      const set = /* @__PURE__ */ new Set();
+      sessions.set("opencode", set);
+      for (const record of openCodeRecords) if (aggregator.add(record, "opencode") && record.sessionId) set.add(record.sessionId);
     }
     if (input.cursorCache && (!input.provider || input.provider === "cursor")) for (const cache of decodeCursorAccountCaches(input.cursorCache).values()) {
       providers.add("cursor");

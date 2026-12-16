@@ -11,7 +11,8 @@ The official provider CLIs are required for Claude/Codex authentication and quot
 | Codex | Live CLI app-server quota query | Local session scans; optional T3 records |
 | Claude | Live usage-only Claude Code SDK control request | Local project scans; optional T3 records |
 | Cursor | Live current-period quota from the Cursor app or an existing T3 sign-in | T3’s saved account-usage cache |
-| OpenCode Go | Experimental transport; not verified working | Available normalized T3 history |
+| OpenCode Go | Local OpenCode key and Go usage endpoint. An expired key requires signing in again. | Local OpenCode database, including other models. Reported cost when positive, otherwise an API estimate. |
+| Antigravity IDE | Reads unexpired per-model quotas saved by the IDE. Open the IDE to refresh. Cache format may change. | Imported history only |
 | Other T3 providers | No implemented subscription-quota transport | Available normalized T3 history |
 
 Gemini CLI, GitHub Copilot, Windsurf, Perplexity and standalone Grok subscription limits are **not implemented**. The app does not substitute developer API spending for subscription quota.
@@ -21,7 +22,7 @@ Gemini CLI, GitHub Copilot, Windsurf, Perplexity and standalone Grok subscriptio
 - **Cost is an API-equivalent estimate, not your subscription bill.** An offline LiteLLM price snapshot is bundled ([source revision](MODEL-RATES-SOURCE.json)); optional T3 rates, aliases and overrides take precedence. Snapshot prices may become stale; missing models remain unpriced.
 - Cursor limits refresh live. Cursor **cost/token history** updates when T3 syncs its account-usage cache; Allot does not fetch a new event ledger.
 - Unavailable quota/reset data stays unavailable; it is never presented as a measured zero or an invented reset time.
-- The OpenCode error banner is hidden. Its underlying connection error is still available in diagnostics.
+- OpenCode connection errors appear on hover in Accounts. Local history takes priority over imported OpenCode records to avoid double counting. When a reported token total exceeds the category breakdown, the difference counts toward estimated output cost.
 - Add/remove Claude and Codex accounts directly in Allot. Extra Cursor accounts still require existing T3 account configurations. Refresh-interval settings and notification preferences are outside this minimal Usage-tab port.
 
 Cursor’s local credential schema and quota endpoint can change between releases. The current `cursor-safe-storage:v1:` format is decoded with macOS Keychain permission; unsupported formats stay unavailable. This follows [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage/) and its [macOS encryption format](https://chromium.googlesource.com/chromium/src/+/0267e3c2/components/os_crypt/os_crypt_mac.mm). Cursor cost/token history currently requires optional T3 records; local Cursor sign-in alone provides limits.
