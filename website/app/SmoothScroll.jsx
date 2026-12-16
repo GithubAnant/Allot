@@ -22,7 +22,7 @@ export default function SmoothScroll() {
     function configure() {
       stop();
       if (!motion.matches) return;
-      scroll = new Lenis({ lerp: 0.18 });
+      scroll = new Lenis({ lerp: 0.115 });
       // Prime the clock after idle. Touch and anchor navigation stay native.
       scroll.on("virtual-scroll", ({ event }) => {
         if (frame || event.type !== "wheel" || event.ctrlKey) return;

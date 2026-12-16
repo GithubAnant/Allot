@@ -6,7 +6,8 @@ import ScrollScene from "./ScrollScene";
 import Skyline from "./Skyline";
 
 const repo = "https://github.com/GithubAnant/Allot";
-const line = "Check your remaining limits, see when they reset, and compare token counts and estimated costs across accounts.".split(" ");
+const providers = ["Claude", "Codex", "Cursor", "Antigravity", "OpenCode"];
+const line = "See what’s left in Claude, Codex, Cursor, Antigravity and OpenCode without leaving your work.".split(" ");
 
 export default function Home() {
   return <main id="top">
@@ -21,7 +22,7 @@ export default function Home() {
         <div className="intro">
           <h1><span>Know</span> <span>what’s</span> <span>left.</span></h1>
           <div className="heroActions">
-            <p>AI usage in your Mac’s menu bar.</p>
+            <p>Check your AI limits from the menu bar.</p>
             <div className="actions">
               <a className="cta download" href={repo + "/releases/latest/download/Allot.zip"}><AppleIcon/>Download for Mac</a>
               <a className="cta github" href={repo}><GitHubIcon/>GitHub</a>
@@ -34,8 +35,15 @@ export default function Home() {
     </ScrollScene>
     <ScrollScene className="story">
       <section aria-label="Supported tools">
-        <div className="tools">Claude <i/> Codex <i/> Cursor</div>
-        <p>{line.map((word,i) => <span key={i} style={{"--word": i / line.length}}>{word} </span>)}</p>
+        <p>{line.map((word, i) => {
+          const name = word.replace(",", "");
+          return <span className={providers.includes(name) ? "providerWord" : undefined} key={i} style={{"--word": i / line.length}}>
+            {providers.includes(name) ? <><strong className="provider">
+              <img src={`/providers/${name.toLowerCase()}.png`} alt=""/>
+              {name === "OpenCode" ? "OpenCode Go" : name}
+            </strong>{word.slice(name.length)}</> : word + " "}
+          </span>;
+        })}</p>
         <a className="cta" href="#product">Try the preview <span aria-hidden="true">↓</span></a>
       </section>
     </ScrollScene>

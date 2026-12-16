@@ -18,7 +18,10 @@
 }
 
 .switcher {
-  display: inline-flex;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 100%;
   padding: 4px;
   border-radius: 32px;
   background: #f1eadd;
@@ -26,7 +29,21 @@
   font-size: clamp(14px, 1.15vw, 19px);
 }
 
+.switcher::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  transform: translateX(calc(100% * var(--tab)));
+  border-radius: inherit;
+  background: #211a1b;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .switcher::before { transition: transform .28s cubic-bezier(.22,1,.36,1); }
+  .switcher button, .switcher svg { transition: color .18s; }
+}
 .switcher button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -40,7 +57,7 @@
   letter-spacing: -.025em;
 }
 .switcher button:hover { color: #ab3700; }
-.switcher button[aria-pressed=true] { color: #fff9ee; background: #211a1b; }
+.switcher button[aria-pressed=true] { color: #fff9ee; }
 .switcher button[aria-pressed=true] svg { color: #ff8046; }
 .switcher button:focus-visible { outline: 2px solid #b53c00; outline-offset: 2px; }
 @media (max-width: 365px), (min-width:761px) and (max-width:850px) {

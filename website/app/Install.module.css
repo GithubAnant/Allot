@@ -1,6 +1,26 @@
 .install {
-  margin-top: 18px;
-  width: min(458px, 90vw);
+  position: relative;
+  margin-top: 14px;
+  width: min(490px, 92vw);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  color: #fff9ee;
+  background: #201b23dc;
+  border: none;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -.015em;
+}
+.toggle:hover, .toggle[aria-expanded=true] { background: #201b23; }
+.toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.panel {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto;
   padding: 12px 15px 7px;
   color: #fff9ee;
   background: #201b23;
@@ -11,15 +31,16 @@
 .hint, .command {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hint {color:#e0dae2;line-height:1.4}
 .hint a {text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.command code {font:12px/1.5 ui-monospace,monospace;user-select:all;overflow-wrap:anywhere}
+.command code {font:12px/1.5 ui-monospace,"SFMono-Regular",Menlo,monospace;user-select:all;overflow-wrap:anywhere}
 .command button {display:grid;place-items:center;flex:none;color:inherit;background:none;border:none;border-radius:6px;width:34px;height:34px;margin-right:-6px}
 .command button:hover {background:#ffffff20}
 @media(max-width:760px){
-  .install {margin:18px auto 0;width:min(90vw,458px)}
+  .panel {padding-inline:12px}
+  .hint {font-size:11px;gap:4px}
   .command {margin-top:6px}
   .command code {font-size:11px}
 }
-.install {position:relative}
+
 .help {display:flex;align-items:center;gap:5px}
 .help button {
   display:grid;
@@ -53,3 +74,8 @@
   box-shadow:0 4px 24px #1a122844;
 }
 .help [role=tooltip]::after {content:"";position:absolute;inset:100% 0 auto;height:24px}
+@media(prefers-reduced-motion:no-preference) {
+  .toggle svg {transition:transform .2s}
+  .panel {animation:reveal .16s ease-out}
+  @keyframes reveal {from {opacity:0}}
+}

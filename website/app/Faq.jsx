@@ -7,7 +7,7 @@ import styles from "./Faq.module.css";
 const repo = "https://github.com/GithubAnant/Allot";
 const questions = [
   ["How do I open Allot on my Mac?", <>Verify the ZIP against <a href={repo + "/releases/latest/download/Allot.zip.sha256"}>its SHA-256 checksum</a>. Unzip it, move Allot to Applications and open it. If macOS can’t verify the developer, choose Privacy &amp; Security → Open Anyway. The optional Terminal command removes quarantine for Allot only. Never bypass a malware warning. Look for Allot in your menu bar.</>],
-  ["Which tools can I connect?", "Allot finds your Claude Code and Codex command-line sign-ins and your active Cursor account. Cursor limits work directly. Cursor cost and token totals require imported history."],
+  ["Which tools can I connect?", "Allot checks Claude Code, Codex and Cursor. It also reads OpenCode Go limits and the latest unexpired model quotas saved by Antigravity IDE. Open the IDE to refresh them. Cost and token history depend on the tool."],
   ["Can I track multiple accounts?", "Yes. Open Accounts to add another Claude or Codex sign-in. Each account gets its own usage bar and reset time when available."],
   ["How does Allot estimate cost?", "Allot applies each model’s API rates to your token counts. Your actual subscription bill can differ."],
   ["Does my usage data leave my Mac?", "Allot reads usage history locally and contacts each provider to check your limits. It collects no telemetry and sends no prompts to check usage."],

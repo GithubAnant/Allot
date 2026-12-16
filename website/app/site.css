@@ -23,9 +23,9 @@ button{font:inherit;cursor:pointer}
 .lit{filter:drop-shadow(0 0 4px #ff993899)}
 .signal{opacity:0}
 .sky::before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 14%,#241d4075 53%,#241d4045 76%,#20151591)}
-.wordmark,.actions,.cta,.tools{display:flex;align-items:center}
-.wordmark{position:absolute;top:24px;left:3.2%;font-size:clamp(29px,2.65vw,50px);font-weight:590;letter-spacing:-.06em;gap:7px;color:#fff9ee}
-.wordmark svg{width:1.25em;height:1.2em;color:#ff590f}
+.wordmark,.actions,.cta{display:flex;align-items:center}
+.wordmark{position:absolute;top:24px;left:3.2%;font:480 clamp(32px,2.95vw,54px)/1 "Newsreader Variable",Georgia,serif;letter-spacing:-.055em;gap:.2em;color:white}
+.wordmark svg{width:1em;height:1em;transform:translateY(-.08em)}
 .intro{
   position:absolute;inset:51% 0 auto;text-align:center;translate:0 -36%;
   display:flex;flex-direction:column;align-items:center;
@@ -43,14 +43,26 @@ button{font:inherit;cursor:pointer}
 .download svg{margin-top:-3px}
 .github{background:#201515;color:#fff9ee}
 .cta:hover{background:#fff9ee;color:#201515}
+.actions .cta{border-radius:99px}
+.actions .download{background:#fff9ee}
+.actions .download:hover{background:#ffb17f}
+.actions .github{background:#201b23;color:#fff9ee}
+.actions .github:hover{background:#352b3b}
 .curtain{background:linear-gradient(transparent 0%,#201515 75%);top:85%;height:26%}
 .story section{
   display:flex;align-items:center;justify-content:center;flex-direction:column;
   padding:clamp(72px,11vw,160px) 6%;text-align:center;gap:clamp(28px,4vw,68px);
 }
-.tools{font-size:clamp(12px,1vw,16px);letter-spacing:.1em;font-weight:620;text-transform:uppercase;gap:1.55em}
-.tools i{display:block;width:.72em;height:.72em;background:#ff590f}
-.story p{max-width:20em;margin:0;font:380 clamp(34px,3.75vw,76px)/1.08 "Newsreader Variable",Georgia,serif;letter-spacing:-.044em;text-wrap:balance}
+.providerWord{white-space:nowrap;display:inline-block;margin-right:.2em}
+.provider{
+  display:inline-flex;align-items:center;vertical-align:middle;gap:.4em;
+  padding:.28em .54em;border-radius:.4em;background:#392d2c;
+  font:500 .61em/1.2 "Inter Variable",sans-serif;letter-spacing:-.035em;
+  transform:translateY(-.1em);white-space:nowrap;
+}
+.provider img{width:1em;height:1em;object-fit:contain}
+.provider img[src$="claude.png"]{filter:brightness(0) saturate(100%) invert(64%) sepia(45%) saturate(1223%) hue-rotate(325deg)}
+.story p{max-width:20em;margin:0;font:380 clamp(34px,3.75vw,76px)/1.38 "Newsreader Variable",Georgia,serif;letter-spacing:-.044em;text-wrap:balance}
 .story .cta{background:#ff590f;color:#201515}
 .story .cta:hover{background:#fff9ee}
 @media(min-aspect-ratio:16/9){
@@ -98,7 +110,7 @@ button{font:inherit;cursor:pointer}
     .story{height:157svh;position:relative;margin-top:-24svh;background:transparent;pointer-events:none}
     .story section{pointer-events:auto}
     .story::before{content:"";position:absolute;inset:24svh 0 0;background:#201515}
-    .story p span{opacity:clamp(.34,.34 + (var(--progress) * 1.24 - var(--word)) * 4,1)}
+    .story p > span{opacity:clamp(.34,.34 + (var(--progress) * 1.24 - var(--word)) * 4,1)}
   }
   @media(max-width:760px) and (min-height:600px){
     .journey{height:170svh}

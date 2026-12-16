@@ -34,7 +34,7 @@ export default function Product() {
     <section id="product" aria-labelledby="product-title" className={styles.product}>
       <div className={styles.copy}>
         <h2 id="product-title">Your usage,<br />at a glance.</h2>
-        <div className={styles.switcher} role="group" aria-label="Usage view">
+        <div className={styles.switcher} style={{"--tab": views.indexOf(active)}} role="group" aria-label="Usage view">
           {views.map(view => (
             <button
               key={view.name}

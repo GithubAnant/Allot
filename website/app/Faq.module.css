@@ -14,8 +14,9 @@
 }
 
 
-.list { margin-top: -1em; }
-.row { scroll-margin-top: 32px; }
+.list { display: grid; align-content: start; gap: 10px; }
+.row { scroll-margin-top: 32px; background: #f3ecdf; border-radius: 18px; }
+.row:has(button[aria-expanded=true]) { background: #efe4d3; }
 .row button {
   width: 100%;
   background: transparent;
@@ -25,7 +26,8 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  padding: .85em 0;
+  padding: .85em 1em;
+  border-radius: inherit;
   font-size: clamp(17px, 1.5vw, 26px);
   font-weight: 510;
   line-height: 1.25;
@@ -53,7 +55,7 @@
 .answer > div { min-height: 0; overflow: hidden; }
 .answer p {
   max-width: 58ch;
-  margin: 0 2.6rem 1.2em 0;
+  margin: 0 3rem 1.4em clamp(17px, 1.5vw, 26px);
   color: #554b45;
   line-height: 1.6;
   text-wrap: pretty;
@@ -67,6 +69,6 @@
 @media(max-width:850px){
   .faq { grid-template-columns: 1fr; gap: 28px; }
   .faq h2 { font-size: clamp(38px,10vw,64px); }
-  .list { margin-top: 0; }
-  .answer p { margin-right: 0; font-size: 15px; }
+  .expand { margin-left: 6px; width: 24px; }
+  .answer p { margin-right: 17px; font-size: 15px; }
 }
