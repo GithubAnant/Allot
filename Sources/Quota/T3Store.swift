@@ -16,6 +16,11 @@ final class T3Store {
     var metric = T3Metric.limits
     var selectedProvider: T3Provider?
     var notices: [String] = []
+    private struct RangeKey: Hashable {
+        let days: Int
+        let provider: T3Provider?
+    }
+    @ObservationIgnored private var recentRanges: [RangeKey: (T3Summary, Date?, [String])] = [:]
     private let poolEngine = T3PoolEngine()
     private var poolRevision = 0
     private let source: T3Source
@@ -70,16 +75,39 @@ final class T3Store {
     func refreshHistory(scan: Bool = false) async {
         guard !historyLoading else { return }
         historyLoading = true
-        let requestedDays = days, requestedProvider = selectedProvider
-        do {
-            let result = try await history.summary(days: requestedDays, provider: requestedProvider?.rawValue, scan: scan)
-            summary = result.0; historyDate = result.1; notices = result.2; summaryError = nil
-            if let data = try? JSONEncoder().encode(result.0) { UserDefaults.standard.set(data, forKey: "t3-port-summary") }
-        } catch { summaryError = (error as? UsageFailure)?.message ?? "Could not read usage history." }
-        historyLoading = false
-        if days != requestedDays || selectedProvider != requestedProvider { await refreshHistory() }
+        defer { historyLoading = false }
+        var rescan = scan
+        if scan { recentRanges.removeAll(keepingCapacity: true) }
+        while true {
+            let key = RangeKey(days: days, provider: selectedProvider)
+            do {
+                let result = try await history.summary(days: key.days, provider: key.provider?.rawValue, scan: rescan)
+                recentRanges[key] = result
+                rescan = false
+                // A newer click supersedes this result, even during a background scan.
+                guard key.days == days, key.provider == selectedProvider else { continue }
+                (summary, historyDate, notices) = result
+                summaryError = nil
+                if key.days == 30, key.provider == nil, let data = try? JSONEncoder().encode(result.0) {
+                    UserDefaults.standard.set(data, forKey: "t3-port-summary")
+                }
+            } catch {
+                rescan = false
+                guard key.days == days, key.provider == selectedProvider else { continue }
+                summaryError = (error as? UsageFailure)?.message ?? "Could not read usage history."
+            }
+            return
+        }
     }
-    func selectDays(_ value: Int) { days = value; Task { await refreshHistory() } }
+    func selectDays(_ value: Int) {
+        guard value != days || summaryError != nil else { return }
+        days = value
+        if let cached = recentRanges[RangeKey(days: value, provider: selectedProvider)] {
+            (summary, historyDate, notices) = cached
+            summaryError = nil
+        }
+        Task { await refreshHistory() }
+    }
     func selectProvider(_ provider: T3Provider?) { selectedProvider = provider; rebuildPools(); Task { await refreshHistory() } }
     func addAccount(provider: T3Provider, name: String) throws -> T3Account {
         let account = try source.localAccounts.add(provider: provider, name: name)

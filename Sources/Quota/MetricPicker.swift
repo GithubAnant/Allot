@@ -38,7 +38,7 @@ final class MetricControl: NSSegmentedControl {
         let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
             MainActor.assumeIsolated {
                 guard let self else { timer.invalidate(); return }
-                let t = min(1, (CACurrentMediaTime() - began) / 0.14)
+                let t = min(1, (CACurrentMediaTime() - began) / 0.09)
                 self.indicator = end + (start - end) * pow(1 - t, 3)
                 self.needsDisplay = true
                 if t >= 1 { timer.invalidate(); self.motion = nil }
@@ -55,6 +55,19 @@ final class MetricControl: NSSegmentedControl {
         addTrackingArea(area)
         hoverArea = area
     }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    // Match the full-width slots drawn by MetricCell and commit on press.
+    override func mouseDown(with event: NSEvent) {
+        guard isEnabled, bounds.width > 0 else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        guard bounds.contains(point) else { return }
+        let index = Int(point.x / bounds.width * CGFloat(segmentCount))
+        guard index != selectedSegment else { return }
+        selectedSegment = index
+        changed()
+    }
+
     override func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
     override func mouseMoved(with event: NSEvent) {
         guard bounds.width > 0 else { return }

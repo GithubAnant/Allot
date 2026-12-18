@@ -51,6 +51,7 @@ import Sparkle
             updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
         }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.sendAction(on: .leftMouseDown)
         item.button?.image = AllotMark.menuBarImage()
         item.button?.target = self; item.button?.action = #selector(toggle)
         item.button?.toolTip = L.text("Allot · AI usage")
