@@ -131,20 +131,23 @@ final class T3Tests: XCTestCase {
             host.cacheDisplay(in: host.bounds, to: bitmap)
             try bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "/tmp/quota-metric-style.png"))
         }
-        let control = MetricControl(frame: NSRect(x: 0, y: 0, width: 174, height: 28))
-        control.onSelection = { store.metric = $0 }
-        control.selectedSegment = 1
-        XCTAssertTrue(control.sendAction(control.action, to: control.target))
+        func button(_ metric: T3Metric) throws -> NSButton {
+            func find(_ view: NSView) -> NSButton? {
+                if let button = view as? NSButton, button.title == L.text(metric.rawValue) { return button }
+                return view.subviews.compactMap(find).first
+            }
+            return try XCTUnwrap(find(host))
+        }
+        let control = try button(.tokens)
+        XCTAssertTrue(control.accessibilityPerformPress())
         XCTAssertEqual(store.metric, .tokens)
         XCTAssertEqual(control.focusRingType, .none)
         try await Task.sleep(for: .milliseconds(50))
         let tokens = try capture()
         XCTAssertNotEqual(cost, tokens, "Native toggle action must redraw the number region, not only the selection")
-        control.selectedSegment = 0
-        XCTAssertTrue(control.sendAction(control.action, to: control.target))
+        XCTAssertTrue(try button(.cost).accessibilityPerformPress())
         XCTAssertEqual(store.metric, .cost)
-        control.selectedSegment = 2
-        XCTAssertTrue(control.sendAction(control.action, to: control.target))
+        XCTAssertTrue(try button(.limits).accessibilityPerformPress())
         XCTAssertEqual(store.metric, .limits)
     }
     func testTranscriptReaderHandlesChunkBoundariesUnicodeAndPartialWrites() throws {

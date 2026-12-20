@@ -64,35 +64,42 @@ struct ProviderLogo: View {
     }
 }
 
+private extension T3Store {
+    var panelWarnings: [(String, String)] {
+        accounts.compactMap { account in
+            guard account.provider != .opencode, let error = errors[account.id], error != "This account has no subscription limits.",
+                  selectedProvider == nil || selectedProvider == account.provider else { return nil }
+            return (account.name, error)
+        }
+    }
+}
+
 struct PanelView: View {
     @Bindable var store: T3Store
     var close: () -> Void
     var manageAccounts: () -> Void = {}
-    private var warnings: [(String, String)] {
-        store.accounts.compactMap { account in
-            guard account.provider != .opencode, let error = store.errors[account.id], error != "This account has no subscription limits.",
-                  store.selectedProvider == nil || store.selectedProvider == account.provider else { return nil }
-            return (account.name, error)
-        }
-    }
+    // Keep the popover geometry stable while switching between populated pages.
     private var height: CGFloat {
-        if store.metric != .limits {
-            let providers = store.summary?.providers.count ?? 3
-            let models = min(store.summary?.models.count ?? 0, 8)
-            return min(650, max(360, CGFloat(246 + providers * 51 + models * 28)))
-        }
         let rows = store.pools.reduce(0) { $0 + $1.windows.reduce(0) { $0 + max(1, $1.segments.compactMap { $0 }.count) } }
-        return min(740, max(220, CGFloat(110 + store.pools.count * 35 + rows * 90 + warnings.count * 40)))
+        let limitsHeight = 110 + store.pools.count * 35 + rows * 90 + store.panelWarnings.count * 40
+        let providers = store.summary?.providers.count ?? 0
+        let models = min(store.summary?.models.count ?? 0, 8)
+        let usageHeight = min(650, 246 + providers * 51 + models * 28)
+        return CGFloat(min(740, max(360, limitsHeight, usageHeight)))
     }
     var body: some View {
         VStack(spacing: 0) {
             header
             Rectangle().fill(Color.line).frame(height: 0.5)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 23) {
-                    if store.metric == .limits { limits } else { usage }
-                }.padding(.horizontal, 14).padding(.vertical, 14)
-            }.frame(maxHeight: .infinity)
+            ZStack {
+                ForEach(T3Metric.allCases, id: \.self) { metric in
+                    let visible = metric == store.metric
+                    MetricPage(store: store, metric: metric)
+                        .opacity(visible ? 1 : 0)
+                        .allowsHitTesting(visible)
+                        .accessibilityHidden(!visible)
+                }
+            }.transaction { $0.animation = nil }
             Rectangle().fill(Color.line).frame(height: 0.5)
             footer
         }.frame(width: 400, height: height)
@@ -112,9 +119,30 @@ struct PanelView: View {
             Button(action: close) { Image(systemName: "xmark").font(.system(size: 10)).frame(width: 18, height: 26) }.help(L.text("Close")).accessibilityLabel(L.text("Close panel"))
         }.padding(.horizontal, 14).frame(height: 40)
     }
+    private var footer: some View {
+        HStack(spacing: 5) {
+            Text(L.text(store.refreshing ? "Updating…" : "Refreshes every 5 min")).foregroundStyle(Color.muted)
+            Spacer()
+            if let date = store.historyDate, store.metric != .limits { Text(L.text("History %@", date.formatted(date: .omitted, time: .shortened))).foregroundStyle(Color.muted).help(L.text("Last updated %@", date.formatted())) }
+            Button(L.text("Quit")) { NSApplication.shared.terminate(nil) }.foregroundStyle(Color.muted).padding(.leading, 10)
+        }.font(.quota(9)).padding(.horizontal, 15).frame(height: 28)
+    }
+}
+
+// Each page observes its data independently and retains its own scroll position.
+private struct MetricPage: View {
+    let store: T3Store
+    let metric: T3Metric
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 23) {
+                if metric == .limits { limits } else { usage }
+            }.padding(.horizontal, 14).padding(.vertical, 14)
+        }.frame(maxHeight: .infinity)
+    }
     @ViewBuilder private var limits: some View {
         if store.pools.isEmpty && store.refreshing { Text(L.text("Reading subscription limits…")).foregroundStyle(Color.muted).padding(.vertical, 20) }
-        if store.pools.isEmpty && !store.refreshing && warnings.isEmpty { Text(L.text("No limits reported.")).foregroundStyle(Color.muted).padding(.vertical, 20) }
+        if store.pools.isEmpty && !store.refreshing && store.panelWarnings.isEmpty { Text(L.text("No limits reported.")).foregroundStyle(Color.muted).padding(.vertical, 20) }
         ForEach(store.pools) { pool in
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -127,7 +155,7 @@ struct PanelView: View {
                 ForEach(pool.windows) { window in LimitWindowRow(window: window, pool: pool, accounts: store.limitAccounts) }
             }
         }
-        ForEach(Array(warnings.enumerated()), id: \.offset) { _, warning in
+        ForEach(Array(store.panelWarnings.enumerated()), id: \.offset) { _, warning in
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle").font(.system(size: 10))
                 Text(warning.0 + ": " + L.text("Usage unavailable. Check the account sign-in.")).help(warning.1).font(.quota(10)).fixedSize(horizontal: false, vertical: true)
@@ -139,9 +167,9 @@ struct PanelView: View {
         if let summary = store.summary {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L.text(store.metric == .cost ? "Total cost" : "Processed tokens")).font(.quota(11)).foregroundStyle(Color.muted)
-                    Text(store.metric == .cost ? (summary.costQuality.unpricedShare >= 1 && summary.records > 0 ? L.text("Unpriced") : T3Format.money(summary.costUsd)) : T3Format.tokens(summary.totalTokens)).font(.quota(29, .medium)).monospacedDigit()
-                    Text((store.days == 0 ? L.text("All time") : L.text("Last %d days", store.days)) + (store.metric == .cost ? " · " + L.text("API estimate") : ""))
+                    Text(L.text(metric == .cost ? "Total cost" : "Processed tokens")).font(.quota(11)).foregroundStyle(Color.muted)
+                    Text(metric == .cost ? (summary.costQuality.unpricedShare >= 1 && summary.records > 0 ? L.text("Unpriced") : T3Format.money(summary.costUsd)) : T3Format.tokens(summary.totalTokens)).font(.quota(29, .medium)).monospacedDigit()
+                    Text((store.days == 0 ? L.text("All time") : L.text("Last %d days", store.days)) + (metric == .cost ? " · " + L.text("API estimate") : ""))
                         .font(.quota(10)).foregroundStyle(Color.muted)
                 }
                 Spacer()
@@ -158,16 +186,16 @@ struct PanelView: View {
                 Text(L.text("API estimate excludes %@%% unpriced usage.", (summary.costQuality.unpricedShare * 100).formatted(.number.precision(.fractionLength(1))))).font(.quota(10)).foregroundStyle(Color.muted)
             }
             VStack(spacing: 15) {
-                ForEach(summary.providers.filter { store.selectedProvider == nil || $0.provider == store.selectedProvider?.rawValue }.sorted { store.metric == .cost ? $0.costUsd > $1.costUsd : $0.totalTokens > $1.totalTokens }) { row in
+                ForEach(summary.providers.filter { store.selectedProvider == nil || $0.provider == store.selectedProvider?.rawValue }.sorted { metric == .cost ? $0.costUsd > $1.costUsd : $0.totalTokens > $1.totalTokens }) { row in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 7) {
                             if let provider = T3Provider(rawValue: row.provider) { ProviderLogo(provider: provider).frame(width: 14, height: 14); Text(provider.label) }
                             Text(L.text("%d sessions", row.sessions)).font(.quota(9)).foregroundStyle(Color.muted)
                             Spacer()
-                            Text(store.metric == .cost ? T3Format.money(row.costUsd) : T3Format.tokens(row.totalTokens)).monospacedDigit()
+                            Text(metric == .cost ? T3Format.money(row.costUsd) : T3Format.tokens(row.totalTokens)).monospacedDigit()
                         }
-                        let share = store.metric == .cost ? row.costShare : row.tokenShare
-                        Text(L.text(store.metric == .cost ? "%@%% of cost · %@ tokens" : "%@%% of tokens · %@", (share * 100).formatted(.number.precision(.fractionLength(1))), store.metric == .cost ? T3Format.tokens(row.totalTokens) : T3Format.money(row.costUsd)))
+                        let share = metric == .cost ? row.costShare : row.tokenShare
+                        Text(L.text(metric == .cost ? "%@%% of cost · %@ tokens" : "%@%% of tokens · %@", (share * 100).formatted(.number.precision(.fractionLength(1))), metric == .cost ? T3Format.tokens(row.totalTokens) : T3Format.money(row.costUsd)))
                             .font(.quota(10)).foregroundStyle(Color.muted)
                     }
                 }
@@ -175,7 +203,7 @@ struct PanelView: View {
             LazyVStack(alignment: .leading, spacing: 9) {
                 Text(L.text("Breakdown")).font(.quota(11, .medium))
                 HStack { Text(L.text("Model")); Spacer(); Text(L.text("Tokens")).frame(width: 72, alignment: .trailing); Text(L.text("Cost")).frame(width: 70, alignment: .trailing) }.font(.quota(9)).foregroundStyle(Color.muted)
-                ForEach(summary.models.filter { store.selectedProvider == nil || $0.provider == store.selectedProvider?.rawValue }.sorted { store.metric == .cost ? $0.costUsd > $1.costUsd : $0.totalTokens > $1.totalTokens }) { model in
+                ForEach(summary.models.filter { store.selectedProvider == nil || $0.provider == store.selectedProvider?.rawValue }.sorted { metric == .cost ? $0.costUsd > $1.costUsd : $0.totalTokens > $1.totalTokens }) { model in
                     HStack(spacing: 12) {
                         HStack(spacing: 6) {
                             if let provider = T3Provider.from(driver: model.provider) {
@@ -194,14 +222,6 @@ struct PanelView: View {
         } else { Text(L.text(store.historyLoading ? "Reading usage history…" : "No usage history available.")).foregroundStyle(Color.muted) }
         if let error = store.summaryError { Text(L.text("No usage history available.")).help(error).font(.quota(10)).foregroundStyle(Color.orange.opacity(0.8)) }
         ForEach(store.notices, id: \.self) { Text(L.text("Some history could not be refreshed.")).help($0).font(.quota(10)).foregroundStyle(Color.muted) }
-    }
-    private var footer: some View {
-        HStack(spacing: 5) {
-            Text(L.text(store.refreshing ? "Updating…" : "Refreshes every 5 min")).foregroundStyle(Color.muted)
-            Spacer()
-            if let date = store.historyDate, store.metric != .limits { Text(L.text("History %@", date.formatted(date: .omitted, time: .shortened))).foregroundStyle(Color.muted).help(L.text("Last updated %@", date.formatted())) }
-            Button(L.text("Quit")) { NSApplication.shared.terminate(nil) }.foregroundStyle(Color.muted).padding(.leading, 10)
-        }.font(.quota(9)).padding(.horizontal, 15).frame(height: 28)
     }
 }
 
