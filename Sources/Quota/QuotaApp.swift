@@ -51,9 +51,9 @@ import Sparkle
             updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
         }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.sendAction(on: .leftMouseDown)
+        item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         item.button?.image = AllotMark.menuBarImage()
-        item.button?.target = self; item.button?.action = #selector(toggle)
+        item.button?.target = self; item.button?.action = #selector(statusClick(_:))
         item.button?.toolTip = L.text("Allot · AI usage")
         item.button?.setAccessibilityLabel(L.text("Allot · AI usage"))
         popover.behavior = .transient; popover.animates = false
@@ -63,7 +63,45 @@ import Sparkle
         store.start()
         if arguments.contains("--show") || !UserDefaults.standard.bool(forKey: "t3-port-launched") { UserDefaults.standard.set(true, forKey: "t3-port-launched"); toggle() }
     }
-    private func showAccounts() {
+    @objc private func statusClick(_ button: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent,
+              event.type == .rightMouseDown ||
+              (event.type == .leftMouseDown && event.modifierFlags.contains(.control))
+        else { toggle(); return }
+
+        popover.performClose(nil)
+        let menu = quickActions()
+        button.highlight(true)
+        defer { button.highlight(false) }
+        let bottom = button.isFlipped ? button.bounds.maxY : button.bounds.minY
+        menu.popUp(positioning: nil, at: NSPoint(x: button.bounds.minX, y: bottom), in: button)
+    }
+
+    func quickActions() -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        func add(_ title: String, _ action: Selector, key: String = "", enabled: Bool = true) {
+            let entry = menu.addItem(withTitle: title, action: action, keyEquivalent: key)
+            entry.target = self
+            entry.isEnabled = enabled
+        }
+        add(L.text("Add account") + "…", #selector(showAccounts))
+        add(L.text(store.refreshing ? "Updating…" : "Refresh usage"), #selector(refreshUsage),
+            key: "r", enabled: store.canRefresh)
+        menu.addItem(.separator())
+        if let updaterController {
+            add(L.text("Check for Updates") + "…", #selector(checkUpdates),
+                enabled: updaterController.updater.canCheckForUpdates)
+        }
+        add(L.text("Quit") + " Allot", #selector(quit), key: "q")
+        return menu
+    }
+
+    @objc private func refreshUsage() { Task { await store.refresh() } }
+    @objc private func checkUpdates() { updaterController?.checkForUpdates(nil) }
+    @objc private func quit() { NSApp.terminate(nil) }
+
+    @objc private func showAccounts() {
         popover.performClose(nil)
         if accountsWindow == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 500), styleMask: [.titled, .closable], backing: .buffered, defer: false)
@@ -81,7 +119,7 @@ import Sparkle
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
     }
-    @objc private func wake() { Task { await store.refresh() } }
+    @objc private func wake() { refreshUsage() }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !popover.isShown { toggle() }; return true }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

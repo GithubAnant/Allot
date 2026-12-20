@@ -58,8 +58,9 @@ final class T3Store {
         }
         Task { await refresh() }
     }
+    var canRefresh: Bool { !refreshing && Date().timeIntervalSince(lastRefresh) > 5 }
     func refresh() async {
-        guard !refreshing, Date().timeIntervalSince(lastRefresh) > 5 else { return }
+        guard canRefresh else { return }
         refreshing = true; lastRefresh = Date(); accounts = source.accounts()
         let activeIDs = Set(accounts.map(\.id))
         limitAccounts = limitAccounts.filter { activeIDs.contains($0.key) }; errors = errors.filter { activeIDs.contains($0.key) }
