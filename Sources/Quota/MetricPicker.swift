@@ -11,7 +11,7 @@ struct MetricPicker: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Color(white: 0.055), in: RoundedRectangle(cornerRadius: 6))
+        .background(Color(white: 0.045), in: RoundedRectangle(cornerRadius: 5))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L.text("Usage metric"))
     }
@@ -73,12 +73,12 @@ private final class MetricButton: NSButton {
     override func draw(_ dirtyRect: NSRect) {
         let selected = state == .on
         if selected || hovered {
-            NSColor(white: selected ? 0.14 : 0.095, alpha: 1).setFill()
+            NSColor(white: selected ? 0.13 : 0.095, alpha: 1).setFill()
             NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 4, yRadius: 4).fill()
         }
         let text = NSAttributedString(string: title, attributes: [
-            .font: NSFont.systemFont(ofSize: 12.5, weight: .medium),
-            .foregroundColor: NSColor(white: selected ? 1 : (hovered ? 0.94 : 0.68), alpha: 1)
+            .font: NSFont(name: "Geist-Regular", size: 12.1) ?? NSFont.systemFont(ofSize: 12.1),
+            .foregroundColor: NSColor(white: selected ? 0.86 : (hovered ? 0.84 : 0.48), alpha: 1)
         ])
         let size = text.size()
         text.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2))
