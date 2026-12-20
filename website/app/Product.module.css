@@ -8,17 +8,19 @@
 
 .copy {
   align-self: center;
-  padding: 5vw 0 2vw; text-align:center;
+  padding: max(90px,6vw) 0 20px; text-align:center;
 }
 
-.copy h2 {
-  margin: 0 0 .5em -.04em;
+.copy h1 {
+  text-wrap:balance;
+  margin: 0 0 .18em -.04em;
   font: 350 clamp(52px, 6.6vw, 150px)/.95 "Newsreader Variable", Georgia, serif;
   letter-spacing: -.065em;
 }
 
 .switcher {
   position: relative;
+  margin-top:20px;
   display: inline-grid;
   grid-template-columns: repeat(3, 1fr);
   max-width: 100%;
@@ -65,9 +67,9 @@
   .switcher svg { width: 15px; }
 }
 
-.benefits { display: grid; }
+.benefits { display:grid; text-align:center }
 
-.copy p {
+.benefits p {
   grid-area: 1 / 1;
   margin: 1.2em auto 0;
   max-width: 40em;
@@ -80,6 +82,6 @@
 .benefits p[aria-hidden="true"] { visibility:hidden }
 @media (max-width:760px) {
   .product { grid-template-columns:1fr; }
-  .copy { padding:48px 0 18px; }
-  .copy h2 { font-size:clamp(52px,13vw,84px); }
+  .copy { padding:86px 0 18px; }
+  .copy h1 { font-size:clamp(52px,13vw,84px); }
 }

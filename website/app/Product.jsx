@@ -22,7 +22,7 @@ const views = [
   },
 ];
 
-export default function Product() {
+export default function Product({children}) {
   const [active, setActive] = useState(views[2]);
   const [open, setOpen] = useState(true);
   function show(view) { setOpen(true); setActive(view); }
@@ -30,7 +30,8 @@ export default function Product() {
   return (
     <section id="product" aria-labelledby="product-title" className={styles.product}>
       <div className={styles.copy}>
-        <h2 id="product-title">Your usage, at a glance.</h2>
+        <h1 id="product-title">Your usage, at a glance.</h1>
+        {children}
         <div className={styles.switcher} style={{"--tab": views.indexOf(active)}} role="group" aria-label="Usage view">
           {views.map(view => (
             <button
@@ -46,13 +47,13 @@ export default function Product() {
             </button>
           ))}
         </div>
-        <div className={styles.benefits} aria-live="polite">
-          {views.map(view => (
-            <p key={view.name} aria-hidden={active !== view}>{view.benefit}</p>
-          ))}
-        </div>
       </div>
       <Preview active={active} views={views} onChange={show} open={open} setOpen={setOpen}/>
+      <div className={styles.benefits} aria-live="polite">
+        {views.map(view => (
+          <p key={view.name} aria-hidden={active !== view}>{view.benefit}</p>
+        ))}
+      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 .install {
   position: relative;
-  margin-top: 14px;
+  margin-top: 6px;
+  z-index: 3;
   width: min(490px, 92vw);
 }
 .toggle {
@@ -8,15 +9,15 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  color: #fff9ee;
-  background: #201b23dc;
+  color: #554940;
+  background: transparent;
   border: none;
   border-radius: 99px;
   font-size: 13px;
   font-weight: 450;
   letter-spacing: -.015em;
 }
-.toggle:hover, .toggle[aria-expanded=true] { background: #201b23; }
+.toggle:hover, .toggle[aria-expanded=true] { background: #f1eadd; }
 .toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .panel {
   position: absolute;
