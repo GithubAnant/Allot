@@ -6,11 +6,6 @@ import styles from "./Product.module.css";
 
 const views = [
   {
-    name: "Limits",
-    icon: "M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6",
-    benefit: "See how much you have left on each plan and when each limit resets.",
-  },
-  {
     name: "Cost",
     icon: "M12 2v20m4-15H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H7",
     benefit: "Compare estimated API costs across providers and individual models.",
@@ -20,10 +15,15 @@ const views = [
     icon: "m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5",
     benefit: "Compare token counts by model, from today to your full history.",
   },
+  {
+    name: "Limits",
+    icon: "M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6",
+    benefit: "See how much you have left on each plan and when each limit resets.",
+  },
 ];
 
 export default function Product() {
-  const [active, setActive] = useState(views[0]);
+  const [active, setActive] = useState(views[2]);
   const [open, setOpen] = useState(true);
   function show(view) { setOpen(true); setActive(view); }
 
