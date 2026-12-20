@@ -1,16 +1,19 @@
 /* Tide's 16:10 stage with a right-anchored menu extra. */
 .desktop {
-
   position:relative;
   isolation:isolate;
   width:100%;
-  display:flow-root;
-  padding-bottom:3%;
   color:white;
-  container-type:inline-size;
+  container:demo-desktop / inline-size;
   overflow:hidden;
   border-radius:clamp(14px,2vw,28px);
   box-shadow:0 0 0 1px #20151526,0 40px 80px -40px #20151555;
+}
+.stage {
+  --anchor:32.5cqw;
+  --center:min(50cqw,max(216px,var(--anchor)));
+  min-height:62.5cqw;
+  padding-bottom:3cqw;
 }
 .wallpaper {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
 /* Scale the menu as one 2400 × 72 strip. The two clusters stay at the edges. */
@@ -27,7 +30,6 @@
 .status svg {width:18.75cqw;flex:none}
 .status svg g:last-child {filter:drop-shadow(0 0 3px #6fc6ff)}
 /* A menu extra belongs immediately before the system status group. */
-.menubar,.popover {--anchor:32.5cqw}
 .menubar button {
   position:absolute;top:50%;right:var(--anchor);transform:translate(50%,-50%);
   display:grid;place-items:center;width:clamp(28px,2.6cqw,36px);height:80%;
@@ -37,7 +39,6 @@
 .menubar button:hover,.menubar button[aria-expanded=true] {background:#ffffff38}
 .menubar button:focus-visible {outline:2px solid white;outline-offset:-2px}
 .popover {
-  --center:min(50cqw,max(216px,var(--anchor)));
   position:relative;width:min(400px,94%);margin-top:10px;
   left:calc(100% - var(--center));transform:translateX(-50%);
   background:#090909;border-radius:12px;
@@ -45,29 +46,35 @@
 }
 .popover::before {
   content:"";position:absolute;top:-10px;width:24px;height:11px;
-  left:calc(50% + var(--center) - var(--anchor) - 12px);
+  left:calc(50% + var(--center) - var(--anchor));transform:translateX(-50%);
   background:inherit;clip-path:polygon(0 100%,15% 85%,44% 9%,50% 5%,56% 9%,85% 85%,100% 100%);
 }
 .popover[aria-hidden=true] {visibility:hidden}
-.desktop::before {content:"";float:left;width:0;padding-top:59.5%}
-@container(max-width:1000px) {
+@container demo-desktop (max-width:1000px) {
+  .stage {--anchor:328px}
   .menubar {height:32px;font-size:12px}
-  .menubar,.popover {--anchor:328px}
   .finder {gap:14px}
   .finder svg {width:13px;height:13px}
   .status {width:310px;gap:9px}
   .status svg {width:183px}
 }
-@container(max-width:750px) {
+@container demo-desktop (max-width:750px) {
+  .stage {--anchor:min(38cqw,233px)}
   .finder span {display:none}
   .status time {display:none}
-  .menubar,.popover {--anchor:233px}
-  .status {width:215px}
-  .status svg {width:201px}
+  .status {width:calc(var(--anchor) - 22px)}
+  .status svg {width:calc(100% - 8px)}
 }
-@container(max-width:490px) {
-  .menubar,.popover {--anchor:38cqw}
-  .status {width:calc(38cqw - 16px);overflow:hidden;justify-content:flex-end;padding-right:6px}
-  .status svg {width:44cqw}
+@container demo-desktop (max-width:490px) {
+  .stage {--center:50cqw}
+  .status {overflow:hidden;justify-content:flex-end;padding-right:7px}
+  .status svg {width:calc(100% * 450 / 308)}
   .extras {display:none}
+}
+@media (max-width:760px), (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
+  .desktop {max-width:720px;justify-self:center}
+  .stage {padding-bottom:clamp(36px,12cqw,72px)}
+  .menubar {height:48px}
+  .menubar button {width:44px;height:44px}
+  .popover {width:min(400px,86%)}
 }

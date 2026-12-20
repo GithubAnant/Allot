@@ -1,9 +1,9 @@
 .faq {
   color: #201515;
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 5vw;
-  padding: clamp(48px, 7vw, 120px) 6%;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: min(5vw, 90px);
+  padding: clamp(48px, 7vw, 120px) max(6%, calc((100% - 1340px) / 2));
   background: #fff9ee;
 }
 
@@ -67,7 +67,7 @@
   .expand, .expand::after { transition: transform .28s, color .22s; }
 }
 @media(max-width:850px){
-  .faq { grid-template-columns: 1fr; gap: 28px; }
+  .faq { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .faq h2 { font-size: clamp(38px,10vw,64px); }
   .expand { margin-left: 6px; width: 24px; }
   .answer p { margin-right: 17px; font-size: 15px; }

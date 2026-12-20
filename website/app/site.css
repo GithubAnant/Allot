@@ -38,7 +38,7 @@ button{font:inherit;cursor:pointer}
 .intro h2 span{display:inline-block}
 .heroActions{display:flex;flex-direction:column;align-items:center}
 .heroActions p{font-size:clamp(19px,1.7vw,34px);letter-spacing:-.035em;font-weight:410;line-height:1.32;margin:0}
-.actions{gap:12px;margin-top:clamp(22px,3.5svh,44px);justify-content:center}
+.actions{gap:12px;margin-top:clamp(22px,3.5svh,44px);justify-content:center;flex-wrap:wrap}
 .cta{display:inline-flex;justify-content:center;gap:10px;border-radius:6px;padding:0 24px;height:52px;font-size:16px;letter-spacing:-.025em;font-weight:550;white-space:nowrap}
 .download{background:#ff590f;color:#201515}
 .download svg{margin-top:-3px}
@@ -76,11 +76,14 @@ button{font:inherit;cursor:pointer}
   .intro h2 span{display:block}
   .intro h2 span:first-child{translate:-23vw}
   .intro h2 span:last-child{translate:24vw}
-  .heroActions p{font-size:clamp(17px,4.7vw,23px)}
+  .heroActions p{font-size:clamp(17px,4.7vw,23px);text-wrap:balance}
   .actions{gap:9px}.cta{padding:0 17px;gap:8px;font-size:14px;height:48px}
   .cta svg{width:18px}
 }
 @media(max-width:365px){.cta{padding:0 12px;font-size:13px}}
+@media(max-height:599px){
+  .sky{height:max(400px,100svh)}
+}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   .heroActions>*,.intro h2 span{animation:rise .86s cubic-bezier(.2,.75,.2,1) backwards}
@@ -98,16 +101,16 @@ button{font:inherit;cursor:pointer}
   @keyframes trace{0%{opacity:0;stroke-dashoffset:1}5%,22%{opacity:.85}30%,100%{stroke-dashoffset:0;opacity:0}}
   @media(min-height:600px){
     .journey{height:165svh}
-    .sky{--scene-progress:calc(var(--progress) * 1.1)}
-    .sky,.story section{position:sticky;top:0;height:100svh}
+    .sky{position:sticky;top:0;height:100svh;--scene-progress:calc(var(--progress) * 1.1)}
     .world{transform:translateY(calc((1 - var(--progress)) * 5svh))}
     .intro{transform:translateY(calc(var(--progress) * 10svh))}
+  }
+  @media(min-width:761px) and (min-height:600px){
     .story{height:157svh;position:relative;background:#201515}
-    .story section{pointer-events:auto}
+    .story section{position:sticky;top:0;height:100svh;pointer-events:auto}
     .story p > span{opacity:clamp(.34,.34 + (var(--progress) * 1.24 - var(--word)) * 4,1)}
   }
   @media(max-width:760px) and (min-height:600px){
     .journey{height:145svh}
-    .story{height:142svh}
   }
 }

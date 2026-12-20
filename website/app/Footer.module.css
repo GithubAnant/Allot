@@ -19,7 +19,7 @@
   .footer nav svg {width:16px}
 }
 @media(max-width:680px) {
-  .footer nav {padding-block:32px 10px;gap:3vw;font-size:clamp(14px,4.2vw,18px)}
+  .footer nav {padding-block:32px 10px;gap:0 3vw;flex-wrap:wrap;font-size:clamp(14px,4.2vw,18px)}
   .footer nav span {font-size:26px}
   .footer nav a {gap:4px}
 }

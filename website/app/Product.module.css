@@ -80,8 +80,14 @@
 }
 
 .benefits p[aria-hidden="true"] { visibility:hidden }
-@media (max-width:760px) {
-  .product { grid-template-columns:1fr; }
-  .copy { padding:86px 0 18px; }
-  .copy h1 { font-size:clamp(52px,13vw,84px); }
+@media (max-width:760px), (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
+  .product { padding-inline:clamp(14px,4vw,32px); padding-bottom:36px; }
+  .copy { padding:84px 0 24px; }
+  .copy h1 { font-size:clamp(42px,12vw,84px); }
+  .switcher { display:none; }
+  .benefits p { font-size:clamp(16px,3.7vw,21px); }
+}
+@media (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
+  .copy { padding-top:68px; }
+  .copy h1 { font-size:clamp(42px,8.5vw,68px); }
 }
