@@ -24,8 +24,8 @@
   gap:clamp(18px,2.4vw,48px);
   background:linear-gradient(transparent,#100d1ecc);
   padding:60px 6% 20px;
-  font:460 clamp(19px,1.4vw,24px)/1.1 "Newsreader Variable",Georgia,serif;
-  letter-spacing:-.02em;
+  font:500 clamp(16px,1.1vw,19px)/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-.01em;
 }
 .footer nav span {margin-right:auto;font:480 32px/1 "Newsreader Variable",Georgia,serif;letter-spacing:-.055em}
 .footer nav a {display:flex;align-items:center;gap:7px;min-height:44px}

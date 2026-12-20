@@ -24,18 +24,20 @@ const views = [
 
 export default function Product() {
   const [active, setActive] = useState(views[0]);
+  const [open, setOpen] = useState(true);
+  function show(view) { setOpen(true); setActive(view); }
 
   return (
     <section id="product" aria-labelledby="product-title" className={styles.product}>
       <div className={styles.copy}>
-        <h2 id="product-title">Your usage,<br />at a glance.</h2>
+        <h2 id="product-title">Your usage, at a glance.</h2>
         <div className={styles.switcher} style={{"--tab": views.indexOf(active)}} role="group" aria-label="Usage view">
           {views.map(view => (
             <button
               key={view.name}
               type="button"
               aria-pressed={active === view}
-              onClick={() => setActive(view)}
+              onClick={() => show(view)}
             >
               <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={view.icon}/>
@@ -50,7 +52,7 @@ export default function Product() {
           ))}
         </div>
       </div>
-      <Preview active={active} views={views} onChange={setActive}/>
+      <Preview active={active} views={views} onChange={show} open={open} setOpen={setOpen}/>
     </section>
   );
 }
