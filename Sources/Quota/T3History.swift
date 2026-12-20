@@ -7,11 +7,12 @@ actor T3History {
     private var engine: T3Engine?
     private var cacheSignature: String?
     private var hasOpenCode = false
+    private var scanNotices: [String] = []
     private var scannedDays: Int?
     private var summaries: [String: (Date, T3Summary, Date?, [String])] = [:]
     private var bundledRates: [String: Any]?
     init(source: T3Source) { self.source = source }
-    func summary(days: Int, provider: String? = nil, scan: Bool = false) throws -> (T3Summary, Date?, [String]) {
+    func summary(days: Int, provider: String? = nil, scan: Bool = false, includeAllHistory: Bool = false) throws -> (T3Summary, Date?, [String]) {
         let needsWiderScan = scannedDays == nil || (scannedDays != 0 && (days == 0 || days > scannedDays!))
         let key = "\(days):\(provider ?? "all"):\(TimeZone.current.identifier)"
         if !scan && !needsWiderScan, let cached = summaries[key], Date().timeIntervalSince(cached.0) < 30 {
@@ -20,7 +21,7 @@ actor T3History {
         if scan || needsWiderScan { summaries.removeAll(keepingCapacity: true) }
         let engine = try self.engine ?? T3Engine()
         self.engine = engine
-        var notices: [String] = []
+        var notices = scan || needsWiderScan ? [] : scanNotices
         let root = source.directory
         let candidates = (4...18).reversed().map { "usage-scan-cache-v\($0).json" } + ["usage-scan-cache.json"]
         if (scan || files.isEmpty), let name = candidates.first(where: { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) }) {
@@ -39,7 +40,7 @@ actor T3History {
             latest = attributes.contentModificationDate
         }
         if scan || needsWiderScan {
-            let cutoff = days == 0 ? -Double.infinity : Date().addingTimeInterval(-Double(days + 2) * 86400).timeIntervalSince1970 * 1000
+            let cutoff = includeAllHistory || days == 0 ? -Double.infinity : Date().addingTimeInterval(-Double(days + 2) * 86400).timeIntervalSince1970 * 1000
             let userHome = source.homeDirectory
             let database = userHome.appendingPathComponent(".local/share/opencode/opencode.db")
             if FileManager.default.fileExists(atPath: database.path) || hasOpenCode {
@@ -77,7 +78,10 @@ actor T3History {
                 } catch { notices.append("Some history could not refresh. Saved records were kept.") }
             }
         }
-        if scan || needsWiderScan { scannedDays = days == 0 || scannedDays == 0 ? 0 : max(scannedDays ?? 0, days) }
+        if scan || needsWiderScan {
+            scanNotices = notices
+            scannedDays = includeAllHistory || days == 0 || scannedDays == 0 ? 0 : max(scannedDays ?? 0, days)
+        }
         let settings = source.settings()
         let ratesURL = root.appendingPathComponent("usage-model-rates.json")
         if bundledRates == nil { bundledRates = QuotaResources.bundle.url(forResource: "ModelRates", withExtension: "json")

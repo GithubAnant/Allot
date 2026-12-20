@@ -16,11 +16,17 @@ final class T3Store {
     var metric = T3Metric.limits
     var selectedProvider: T3Provider?
     var notices: [String] = []
+    static let ranges = [1, 7, 30, 90, 0]
+    private struct Snapshot: Codable {
+        let summary: T3Summary
+        let date: Date?
+        let notices: [String]
+    }
     private struct RangeKey: Hashable {
         let days: Int
         let provider: T3Provider?
     }
-    @ObservationIgnored private var recentRanges: [RangeKey: (T3Summary, Date?, [String])] = [:]
+    @ObservationIgnored private var recentRanges: [RangeKey: Snapshot] = [:]
     private let poolEngine = T3PoolEngine()
     private var poolRevision = 0
     private let source: T3Source
@@ -30,7 +36,16 @@ final class T3Store {
     init(source: T3Source = T3Source()) {
         self.source = source; history = T3History(source: source)
         accounts = source.accounts()
-        if let data = UserDefaults.standard.data(forKey: "t3-port-summary"), let cached = try? JSONDecoder().decode(T3Summary.self, from: data) { summary = cached }
+        for range in Self.ranges {
+            if let data = UserDefaults.standard.data(forKey: "allot-range-\(range)"),
+               let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data) {
+                recentRanges[RangeKey(days: range, provider: nil)] = snapshot
+            }
+        }
+        displayRange()
+        if summary == nil, let data = UserDefaults.standard.data(forKey: "t3-port-summary") {
+            summary = try? JSONDecoder().decode(T3Summary.self, from: data)
+        }
         if let data = UserDefaults.standard.data(forKey: "t3-port-limits"), let cached = try? JSONDecoder().decode([String: T3LimitAccount].self, from: data) { limitAccounts = cached.filter { id, snapshot in snapshot.driver != "antigravity" && accounts.contains { $0.id == id } }; rebuildPools() }
     }
     func start() {
@@ -72,43 +87,62 @@ final class T3Store {
         if let data = try? JSONEncoder().encode(limitAccounts) { UserDefaults.standard.set(data, forKey: "t3-port-limits") }
         refreshing = false
     }
-    func refreshHistory(scan: Bool = false) async {
-        guard !historyLoading else { return }
+    private var currentRange: RangeKey { RangeKey(days: days, provider: selectedProvider) }
+
+    private func displayRange() {
+        let cached = recentRanges[currentRange]
+        summary = cached?.summary
+        historyDate = cached?.date
+        notices = cached?.notices ?? []
+        summaryError = nil
+    }
+
+    // Scan once per sync. Prioritize the visible range, then prepare the rest
+    // without evicting the previous snapshots while a refresh is running.
+    private func refreshHistory(scan: Bool = false) async {
         historyLoading = true
         defer { historyLoading = false }
+        var completed = Set<RangeKey>()
         var rescan = scan
-        if scan { recentRanges.removeAll(keepingCapacity: true) }
         while true {
-            let key = RangeKey(days: days, provider: selectedProvider)
+            let pending = ([days] + Self.ranges).map { RangeKey(days: $0, provider: selectedProvider) }
+            guard let key = pending.first(where: { !completed.contains($0) }) else { return }
+            completed.insert(key)
             do {
-                let result = try await history.summary(days: key.days, provider: key.provider?.rawValue, scan: rescan)
-                recentRanges[key] = result
+                let result = try await history.summary(days: key.days, provider: key.provider?.rawValue,
+                                                       scan: rescan, includeAllHistory: rescan)
                 rescan = false
-                // A newer click supersedes this result, even during a background scan.
-                guard key.days == days, key.provider == selectedProvider else { continue }
-                (summary, historyDate, notices) = result
-                summaryError = nil
-                if key.days == 30, key.provider == nil, let data = try? JSONEncoder().encode(result.0) {
-                    UserDefaults.standard.set(data, forKey: "t3-port-summary")
+                let snapshot = Snapshot(summary: result.0, date: result.1, notices: result.2)
+                recentRanges[key] = snapshot
+                if key == currentRange { displayRange() }
+                if key.provider == nil, let data = try? JSONEncoder().encode(snapshot) {
+                    UserDefaults.standard.set(data, forKey: "allot-range-\(key.days)")
                 }
             } catch {
-                rescan = false
-                guard key.days == days, key.provider == selectedProvider else { continue }
-                summaryError = (error as? UsageFailure)?.message ?? "Could not read usage history."
+                if key == currentRange || rescan {
+                    summaryError = (error as? UsageFailure)?.message ?? "Could not read usage history."
+                }
+                if rescan { return }
             }
-            return
         }
     }
+
+    private func switchRange() {
+        displayRange()
+        guard summary == nil, !historyLoading else { return }
+        Task { if !historyLoading { await refreshHistory() } }
+    }
+
     func selectDays(_ value: Int) {
         guard value != days || summaryError != nil else { return }
         days = value
-        if let cached = recentRanges[RangeKey(days: value, provider: selectedProvider)] {
-            (summary, historyDate, notices) = cached
-            summaryError = nil
-        }
-        Task { await refreshHistory() }
+        switchRange()
     }
-    func selectProvider(_ provider: T3Provider?) { selectedProvider = provider; rebuildPools(); Task { await refreshHistory() } }
+    func selectProvider(_ provider: T3Provider?) {
+        selectedProvider = provider
+        rebuildPools()
+        switchRange()
+    }
     func addAccount(provider: T3Provider, name: String) throws -> T3Account {
         let account = try source.localAccounts.add(provider: provider, name: name)
         accounts = source.accounts()

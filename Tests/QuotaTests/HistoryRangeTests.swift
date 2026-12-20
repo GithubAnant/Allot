@@ -56,7 +56,8 @@ final class HistoryRangeTests: XCTestCase {
             try data.write(to: url)
             try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
         }
-        let history = T3History(source: T3Source(directory: root.appendingPathComponent("no-t3"), localAccounts: LocalAccounts(directory: root.appendingPathComponent("accounts")), cursorDatabase: root.appendingPathComponent("no-cursor"), homeDirectory: root))
+        let source = T3Source(directory: root.appendingPathComponent("no-t3"), localAccounts: LocalAccounts(directory: root.appendingPathComponent("accounts")), cursorDatabase: root.appendingPathComponent("no-cursor"), homeDirectory: root)
+        let history = T3History(source: source)
         let recent = try await history.summary(days: 30)
         XCTAssertEqual(recent.0.totalTokens, 150)
         let ninety = try await history.summary(days: 90)
@@ -65,5 +66,15 @@ final class HistoryRangeTests: XCTestCase {
         XCTAssertEqual(all.0.totalTokens, 450)
         let narrow = try await history.summary(days: 7)
         XCTAssertEqual(narrow.0.totalTokens, 150)
+
+        // The first sync must index older files even when 30 days is selected.
+        let prepared = T3History(source: source)
+        let initial = try await prepared.summary(days: 30, scan: true, includeAllHistory: true)
+        XCTAssertEqual(initial.0.totalTokens, 150)
+        try FileManager.default.removeItem(at: projects)
+        for (days, expected) in [(7, 150), (90, 300), (0, 450)] {
+            let result = try await prepared.summary(days: days)
+            XCTAssertEqual(result.0.totalTokens, Double(expected))
+        }
     }
 }

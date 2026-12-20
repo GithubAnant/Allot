@@ -164,24 +164,28 @@ private struct MetricPage: View {
         }
     }
     @ViewBuilder private var usage: some View {
-        if let summary = store.summary {
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L.text(metric == .cost ? "Total cost" : "Processed tokens")).font(.quota(11)).foregroundStyle(Color.muted)
+        HStack {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L.text(metric == .cost ? "Total cost" : "Processed tokens")).font(.quota(11)).foregroundStyle(Color.muted)
+                if let summary = store.summary {
                     Text(metric == .cost ? (summary.costQuality.unpricedShare >= 1 && summary.records > 0 ? L.text("Unpriced") : T3Format.money(summary.costUsd)) : T3Format.tokens(summary.totalTokens)).font(.quota(29, .medium)).monospacedDigit()
-                    Text((store.days == 0 ? L.text("All time") : L.text("Last %d days", store.days)) + (metric == .cost ? " · " + L.text("API estimate") : ""))
-                        .font(.quota(10)).foregroundStyle(Color.muted)
+                } else {
+                    Text("—").font(.quota(29, .medium))
                 }
-                Spacer()
-                HStack(spacing: 3) {
-                    ForEach([1, 7, 30, 90, 0], id: \.self) { days in
-                        Button { store.selectDays(days) } label: {
-                            Text(days == 0 ? L.text("All") : L.days(days)).font(.quota(10)).padding(.horizontal, 6).padding(.vertical, 4)
-                                .background(store.days == days ? Color(white: 0.12) : .clear, in: RoundedRectangle(cornerRadius: 3))
-                        }.accessibilityLabel(days == 0 ? L.text("All time") : L.text("Last %d days", days))
-                    }
+                Text((store.days == 0 ? L.text("All time") : L.text("Last %d days", store.days)) + (metric == .cost ? " · " + L.text("API estimate") : ""))
+                    .font(.quota(10)).foregroundStyle(Color.muted)
+            }
+            Spacer()
+            HStack(spacing: 3) {
+                ForEach(T3Store.ranges, id: \.self) { days in
+                    Button { store.selectDays(days) } label: {
+                        Text(days == 0 ? L.text("All") : L.days(days)).font(.quota(10)).padding(.horizontal, 6).padding(.vertical, 4)
+                            .background(store.days == days ? Color(white: 0.12) : .clear, in: RoundedRectangle(cornerRadius: 3))
+                    }.accessibilityLabel(days == 0 ? L.text("All time") : L.text("Last %d days", days))
                 }
             }
+        }
+        if let summary = store.summary {
             if summary.costQuality.unpricedShare > 0 {
                 Text(L.text("API estimate excludes %@%% unpriced usage.", (summary.costQuality.unpricedShare * 100).formatted(.number.precision(.fractionLength(1))))).font(.quota(10)).foregroundStyle(Color.muted)
             }
