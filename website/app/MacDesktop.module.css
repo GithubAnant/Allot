@@ -1,4 +1,4 @@
-/* Tide's 16:10 stage with a live, centered menu extra. */
+/* Tide's 16:10 stage with a right-anchored menu extra. */
 .desktop {
 
   position:relative;
@@ -26,48 +26,48 @@
 .status {right:0;width:30.83333%;gap:1.25cqw;white-space:nowrap}
 .status svg {width:18.75cqw;flex:none}
 .status svg g:last-child {filter:drop-shadow(0 0 3px #6fc6ff)}
+/* A menu extra belongs immediately before the system status group. */
+.menubar,.popover {--anchor:32.5cqw}
 .menubar button {
-  position:absolute;top:0;left:50%;transform:translateX(-50%);
-  display:grid;place-items:center;width:clamp(46px,7.8cqw,100px);height:100%;
-  background:#090909;border:none;border-radius:0 0 10px 10px;color:white;cursor:pointer;
+  position:absolute;top:50%;right:var(--anchor);transform:translate(50%,-50%);
+  display:grid;place-items:center;width:clamp(28px,2.6cqw,36px);height:80%;
+  background:transparent;border:none;border-radius:6px;color:white;cursor:pointer;padding:0;
 }
-.menubar button svg {width:clamp(16px,1.45cqw,20px)}
-.menubar button:hover {color:#ffd5b8}
-.menubar button:focus-visible {outline:2px solid white;outline-offset:-3px}
-.menubar button[aria-expanded=true] {width:min(400px,94%);border-radius:0}
-.menubar button[aria-expanded=true]::before,.menubar button[aria-expanded=true]::after {
-  content:"";position:absolute;top:0;width:13px;height:13px;
-  background:radial-gradient(circle at 0 100%,transparent 12px,#090909 13px)
-}
-.menubar button::before {right:100%}
-.menubar button::after {left:100%;transform:scaleX(-1)}
+.menubar button svg {width:clamp(15px,1.4cqw,19px)}
+.menubar button:hover,.menubar button[aria-expanded=true] {background:#ffffff38}
+.menubar button:focus-visible {outline:2px solid white;outline-offset:-2px}
 .popover {
-  position:relative;width:min(400px,94%);margin-inline:auto;
-  background:#090909;border-radius:0 0 12px 12px;
-  box-shadow:0 12px 26px -5px #0006;
+  --center:min(50cqw,max(216px,var(--anchor)));
+  position:relative;width:min(400px,94%);margin-top:10px;
+  left:calc(100% - var(--center));transform:translateX(-50%);
+  background:#090909;border-radius:12px;
+  box-shadow:0 0 0 1px #ffffff38,0 14px 36px #0005,0 3px 8px #0003;
+}
+.popover::before {
+  content:"";position:absolute;top:-10px;width:24px;height:11px;
+  left:calc(50% + var(--center) - var(--anchor) - 12px);
+  background:inherit;clip-path:polygon(0 100%,15% 85%,44% 9%,50% 5%,56% 9%,85% 85%,100% 100%);
 }
 .popover[aria-hidden=true] {visibility:hidden}
 .desktop::before {content:"";float:left;width:0;padding-top:59.5%}
-@container(max-width:1110px) {
+@container(max-width:1000px) {
   .menubar {height:32px;font-size:12px}
+  .menubar,.popover {--anchor:328px}
   .finder {gap:14px}
   .finder svg {width:13px;height:13px}
-  .finder span:nth-last-child(-n+3),.status time {display:none}
-  .status {width:auto;justify-content:flex-end;padding-right:14px}
-  .status svg {width:207px}
+  .status {width:310px;gap:9px}
+  .status svg {width:183px}
 }
-@container(max-width:885px) {
+@container(max-width:750px) {
   .finder span {display:none}
-  .status svg {width:158px}
+  .status time {display:none}
+  .menubar,.popover {--anchor:233px}
+  .status {width:215px}
+  .status svg {width:201px}
 }
-@container(max-width:760px) {
-  .menubar button[aria-expanded=true] {width:64px;border-radius:0 0 9px 9px}
-  .popover {margin-top:6px;border-radius:12px}
-  .status {width:auto;padding-right:8px}
-  .status svg {width:min(185px,37cqw)}
-}
-@container(max-width:470px) {
-  .status {width:37%;overflow:hidden}
-  .status svg {width:48cqw}
+@container(max-width:490px) {
+  .menubar,.popover {--anchor:38cqw}
+  .status {width:calc(38cqw - 16px);overflow:hidden;justify-content:flex-end;padding-right:6px}
+  .status svg {width:44cqw}
   .extras {display:none}
 }
