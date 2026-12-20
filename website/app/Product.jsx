@@ -1,28 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import Preview from "./Preview";
 import styles from "./Product.module.css";
 
 const views = [
   {
     name: "Limits",
     icon: "M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6",
-    image: "/limits.webp",
-    alt: "Remaining allowances and reset times for Codex, Claude and Cursor",
     benefit: "See how much you have left on each plan and when each limit resets.",
   },
   {
     name: "Cost",
     icon: "M12 2v20m4-15H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H7",
-    image: "/cost.webp",
-    alt: "Estimated API costs by provider and model over 30 days",
     benefit: "Compare estimated API costs across providers and individual models.",
   },
   {
     name: "Tokens",
     icon: "m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5",
-    image: "/tokens.webp",
-    alt: "Total tokens processed and a breakdown by provider and model",
     benefit: "Compare token counts by model, from today to your full history.",
   },
 ];
@@ -55,22 +50,7 @@ export default function Product() {
           ))}
         </div>
       </div>
-      <div className={styles.preview}>
-        <div className={styles.panel}>
-          {views.map(view => (
-            <img key={view.name} src={view.image} alt={`Allot in the Mac menu bar. ${view.alt}`}
-              aria-hidden={active !== view} fetchPriority="low" />
-          ))}
-          <div className={styles.tabs} role="group" aria-label="Menu bar preview">
-            {[views[1], views[2], views[0]].map(view => (
-              <button type="button" key={view.name} aria-label={`Preview ${view.name}`}
-                aria-pressed={active === view} onClick={() => setActive(view)}/>
-            ))}
-          </div>
-          <button type="button" className={styles.cycle} aria-label="Show next usage view"
-            onClick={() => setActive(views[(views.indexOf(active) + 1) % views.length])}/>
-        </div>
-      </div>
+      <Preview active={active} views={views} onChange={setActive}/>
     </section>
   );
 }

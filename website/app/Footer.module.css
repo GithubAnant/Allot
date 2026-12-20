@@ -24,14 +24,14 @@
   gap:clamp(18px,2.4vw,48px);
   background:linear-gradient(transparent,#100d1ecc);
   padding:60px 6% 20px;
-  font-size:15px;
+  font:460 clamp(19px,1.4vw,24px)/1.1 "Newsreader Variable",Georgia,serif;
   letter-spacing:-.02em;
 }
 .footer nav span {margin-right:auto;font:480 32px/1 "Newsreader Variable",Georgia,serif;letter-spacing:-.055em}
 .footer nav a {display:flex;align-items:center;gap:7px;min-height:44px}
 .footer nav a:hover {color:#ffb17f}
 @media(max-width:850px) {
-  .footer nav {font-size:13px;gap:15px}
+  .footer nav {font-size:16px;gap:15px}
   .footer nav svg {width:16px}
   .copy {padding-top:48px}
 }
@@ -39,7 +39,7 @@
   .art { height:auto;width:208%;max-width:none;mask-image:linear-gradient(transparent,black 26%) }
   .copy {padding-bottom:42vw}
   .copy h2 {font-size:13.3vw}
-  .footer nav {padding-block:32px 10px;gap:3.6vw}
+  .footer nav {padding-block:32px 10px;gap:3vw;font-size:clamp(14px,4.2vw,18px)}
   .footer nav span {font-size:26px}
   .footer nav a {gap:4px}
 }
