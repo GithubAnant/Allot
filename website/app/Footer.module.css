@@ -10,7 +10,7 @@
 }
 .art { position:absolute; inset:auto 0 0 auto; width:100%; height:100%; object-fit:cover; object-position:66% 50%; pointer-events:none; }
 .footer::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#10183818,#10183860 48%,transparent 86%);pointer-events:none;z-index:0}
-.copy,.footer nav {z-index:1}
+.copy,.brand {z-index:1}
 .copy {position:relative; text-align:center; margin-block:auto; padding:100px 6% 0;}
 .copy h2 {
   font:300 clamp(64px,9vw,184px)/.94 "Newsreader Variable",Georgia,serif;
@@ -19,29 +19,19 @@
 }
 .copy a {border-radius:99px;background:#fff9ee;color:#201515}
 .copy a:hover {background:#ffb17f}
-.footer nav {
+.brand {
   position:relative;
-  display:flex;
-  align-items:center;
-  gap:clamp(18px,2.4vw,48px);
   background:linear-gradient(transparent,#100d1ecc);
-  padding:60px 6% 20px;
-  font:450 clamp(15px,1.08vw,18px)/1.4 "Inter Variable",sans-serif;
-  letter-spacing:-.02em;
+  padding:66px 6% 26px;
+  font:480 32px/1 "Newsreader Variable",Georgia,serif;
+  letter-spacing:-.055em;
 }
-.footer nav span {margin-right:auto;font:480 32px/1 "Newsreader Variable",Georgia,serif;letter-spacing:-.055em}
-.footer nav a {display:flex;align-items:center;gap:7px;min-height:44px}
-.footer nav a:hover {color:#ffb17f}
 @media(max-width:850px) {
-  .footer nav {font-size:16px;gap:15px}
-  .footer nav svg {width:16px}
   .copy {padding-top:48px}
 }
 @media(max-width:680px) {
   .art { height:74%;width:100%;object-position:76% 50%;mask-image:linear-gradient(transparent,black 28%) }
   .copy {padding:10svh 6% 34svh}
   .copy h2 {font-size:15vw}
-  .footer nav {padding-block:32px 10px;gap:0 3vw;flex-wrap:wrap;font-size:clamp(14px,4.2vw,18px)}
-  .footer nav span {font-size:26px}
-  .footer nav a {gap:4px}
+  .brand {padding-block:41px 19px;font-size:26px}
 }

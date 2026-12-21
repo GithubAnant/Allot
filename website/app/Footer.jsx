@@ -1,4 +1,4 @@
-import { AppleIcon, GitHubIcon } from "./BrandIcon";
+import { AppleIcon } from "./BrandIcon";
 import styles from "./Footer.module.css";
 
 const repo = "https://github.com/GithubAnant/Allot";
@@ -12,11 +12,6 @@ export default function Footer() {
         <AppleIcon/>Download for Mac
       </a>
     </div>
-    <nav aria-label="Allot links">
-      <span>Allot</span>
-      <a href={repo}><GitHubIcon/>GitHub</a>
-      <a href={repo + "/releases"}>Releases</a>
-      <a href={repo + "/issues"}>Support</a>
-    </nav>
+    <span className={styles.brand}>Allot</span>
   </footer>;
 }
