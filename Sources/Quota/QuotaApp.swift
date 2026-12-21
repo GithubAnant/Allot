@@ -15,7 +15,7 @@ import Sparkle
     private let store = T3Store()
     private var item: NSStatusItem!
     private let popover = NSPopover()
-    private var accountsWindow: NSWindow?
+    private let navigation = PopoverNavigation()
     private var updaterController: SPUStandardUpdaterController?
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let font = QuotaResources.bundle.url(forResource: "Geist-Regular", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
@@ -57,7 +57,9 @@ import Sparkle
         item.button?.toolTip = L.text("Allot · AI usage")
         item.button?.setAccessibilityLabel(L.text("Allot · AI usage"))
         popover.behavior = .transient; popover.animates = false
-        let controller = NSHostingController(rootView: PanelView(store: store, close: { [weak self] in self?.popover.performClose(nil) }, manageAccounts: { [weak self] in self?.showAccounts() }))
+        let controller = NSHostingController(rootView: PopoverRoot(
+            store: store, navigation: navigation, updater: updaterController,
+            close: { [weak self] in self?.popover.performClose(nil) }))
         controller.sizingOptions = [.preferredContentSize]; popover.contentViewController = controller
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(wake), name: NSWorkspace.didWakeNotification, object: nil)
         store.start()
@@ -102,18 +104,15 @@ import Sparkle
     @objc private func quit() { NSApp.terminate(nil) }
 
     @objc private func showAccounts() {
-        popover.performClose(nil)
-        if accountsWindow == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 500), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            window.title = L.text("Accounts"); window.isReleasedWhenClosed = false
-            window.contentView = NSHostingView(rootView: AccountsView(store: store, updaterController: updaterController))
-            window.center(); accountsWindow = window
-        }
-        NSApplication.shared.activate(ignoringOtherApps: true)
-        accountsWindow?.makeKeyAndOrderFront(nil)
+        navigation.accounts = true
+        if !popover.isShown { presentPopover() }
     }
     @objc private func toggle() {
         if popover.isShown { popover.performClose(nil); return }
+        navigation.accounts = false
+        presentPopover()
+    }
+    private func presentPopover() {
         guard let button = item.button else { return }
         NSApplication.shared.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -122,4 +121,34 @@ import Sparkle
     @objc private func wake() { refreshUsage() }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !popover.isShown { toggle() }; return true }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+}
+
+@MainActor @Observable private final class PopoverNavigation {
+    var accounts = false
+}
+
+private struct PopoverRoot: View {
+    let store: T3Store
+    let navigation: PopoverNavigation
+    let updater: SPUStandardUpdaterController?
+    let close: () -> Void
+
+    var body: some View {
+        let showing = navigation.accounts
+        PanelView(store: store, close: close, manageAccounts: { navigation.accounts = true })
+            .opacity(showing ? 0 : 1)
+            .allowsHitTesting(!showing)
+            .accessibilityHidden(showing)
+            .frame(minHeight: showing ? 520 : 0)
+            .overlay {
+                AccountsView(store: store, updaterController: updater,
+                             back: { navigation.accounts = false }, close: close)
+                    .opacity(showing ? 1 : 0)
+                    .allowsHitTesting(showing)
+                    .accessibilityHidden(!showing)
+                    .disabled(!showing)
+            }
+            .background(Color.panel)
+            .preferredColorScheme(.dark)
+    }
 }

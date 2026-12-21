@@ -81,12 +81,12 @@ final class DocumentationScreenshots: XCTestCase {
         store.accounts = [T3Provider.codex, .claude].flatMap { provider in
             ["Personal", "Work", "Studio"].map { name in T3Account(id: provider.rawValue + name, provider: provider, name: name) }
         }
-        let accountsHost = NSHostingView(rootView: AccountsView(store: store))
-        let accountsWindow = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 420, height: 500), styleMask: .borderless, backing: .buffered, defer: false)
+        let accountsHost = NSHostingView(rootView: AccountsView(store: store, back: {}, close: {}).frame(width: 400, height: 520))
+        let accountsWindow = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 400, height: 520), styleMask: .borderless, backing: .buffered, defer: false)
         accountsWindow.contentView = accountsHost
         accountsHost.frame = NSRect(origin: .zero, size: accountsHost.fittingSize)
         accountsHost.layoutSubtreeIfNeeded(); accountsWindow.display()
-        XCTAssertEqual(accountsHost.frame.size, NSSize(width: 420, height: 500))
+        XCTAssertEqual(accountsHost.frame.size, NSSize(width: 400, height: 520))
         let accountsBitmap = try XCTUnwrap(accountsHost.bitmapImageRepForCachingDisplay(in: accountsHost.bounds))
         accountsHost.cacheDisplay(in: accountsHost.bounds, to: accountsBitmap)
         try XCTUnwrap(accountsBitmap.representation(using: .png, properties: [:])).write(to: directory.appendingPathComponent("accounts.png"))

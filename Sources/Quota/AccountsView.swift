@@ -5,6 +5,8 @@ import SwiftUI
 struct AccountsView: View {
     @Bindable var store: T3Store
     var updaterController: SPUStandardUpdaterController? = nil
+    let back: () -> Void
+    let close: () -> Void
     @State private var provider = T3Provider.codex
     @State private var name = ""
     @State private var signingIn = false
@@ -12,7 +14,17 @@ struct AccountsView: View {
     @State private var canCheckForUpdates = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(L.text("Accounts")).font(.quota(18, .medium))
+            HStack {
+                Button(action: back) {
+                    Label(L.text("Accounts"), systemImage: "chevron.left")
+                        .font(.quota(14, .medium)).frame(height: 26)
+                }
+                Spacer()
+                Button(action: close) {
+                    Image(systemName: "xmark").frame(width: 22, height: 26)
+                }.accessibilityLabel(L.text("Close"))
+            }.buttonStyle(QuotaButtonStyle())
+
             Text(L.text("Each extra account has a separate sign-in.")).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(spacing: 12) {
@@ -67,7 +79,8 @@ struct AccountsView: View {
                 }
             }
             Text(L.text("Removing an account stops tracking it. Saved sign-ins and history stay on this Mac.")).font(.quota(9)).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
-        }.padding(20).frame(width: 420, height: 500)
+        }.padding(14).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .focusEffectDisabled()
             .background(Color.panel).foregroundStyle(Color(white: 0.8)).font(.quota(11)).preferredColorScheme(.dark)
     }
     private func login(_ account: T3Account) {
