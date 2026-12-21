@@ -59,34 +59,52 @@ final class T3Store {
         Task { await refresh() }
     }
     var canRefresh: Bool { !refreshing && Date().timeIntervalSince(lastRefresh) > 5 }
+    private struct FetchOutcome: Sendable {
+        let account: T3Account
+        let snapshot: T3LimitAccount?
+        let errorMessage: String?
+    }
+
     func refresh() async {
         guard canRefresh else { return }
         refreshing = true; lastRefresh = Date(); accounts = source.accounts()
         let activeIDs = Set(accounts.map(\.id))
         limitAccounts = limitAccounts.filter { activeIDs.contains($0.key) }; errors = errors.filter { activeIDs.contains($0.key) }
+        let currentAccounts = accounts
         let reader = T3LimitReader(source: source)
         async let historyRefresh: () = refreshHistory(scan: true)
-        await withTaskGroup(of: (String, Result<T3LimitAccount, Error>).self) { group in
-            for account in accounts {
+        await withTaskGroup(of: FetchOutcome.self) { group in
+            for account in currentAccounts {
                 group.addTask {
-                    do { return (account.id, .success(try await reader.fetch(account))) }
-                    catch { return (account.id, .failure(error)) }
+                    do {
+                        let snapshot = try await reader.fetch(account)
+                        return FetchOutcome(account: account, snapshot: snapshot, errorMessage: nil)
+                    } catch {
+                        return FetchOutcome(account: account, snapshot: nil, errorMessage: UsageFailure.limitMessage(error))
+                    }
                 }
             }
-            for await (id, result) in group {
-                guard let account = accounts.first(where: { $0.id == id }) else { continue }
-                switch result {
-                case .success(let snapshot): limitAccounts[id] = snapshot; errors[id] = nil
-                case .failure(let error):
-                    if account.provider == .antigravity || account.provider == .opencode { limitAccounts[id] = nil }
-                    errors[id] = UsageFailure.limitMessage(error)
-                }
-                rebuildPools()
+            for await outcome in group {
+                applyFetchOutcome(outcome)
             }
         }
         await historyRefresh
+        await rebuildPoolsNow()
         if let data = try? JSONEncoder().encode(limitAccounts) { UserDefaults.standard.set(data, forKey: "t3-port-limits") }
         refreshing = false
+    }
+
+    private func applyFetchOutcome(_ outcome: FetchOutcome) {
+        let id = outcome.account.id
+        guard accounts.contains(where: { $0.id == id }) else { return }
+        if let snapshot = outcome.snapshot {
+            limitAccounts[id] = snapshot
+            errors[id] = nil
+        } else {
+            if outcome.account.provider == .antigravity || outcome.account.provider == .opencode { limitAccounts[id] = nil }
+            errors[id] = outcome.errorMessage ?? "Could not read limits. Try refreshing."
+        }
+        rebuildPools()
     }
     private var currentRange: RangeKey { RangeKey(days: days, provider: selectedProvider) }
 
@@ -203,18 +221,19 @@ final class T3Store {
     }
     func restoreAccounts() throws { try source.localAccounts.restoreDiscovered(); accounts = source.accounts() }
     private func rebuildPools() {
+        Task { await rebuildPoolsNow() }
+    }
+    private func rebuildPoolsNow() async {
         poolRevision += 1
         let revision = poolRevision
         let selected = Array(limitAccounts.values.filter { selectedProvider == nil || T3Provider.from(driver: $0.driver) == selectedProvider })
         guard !selected.isEmpty else { pools = []; return }
-        Task {
-            do {
-                let result = try await poolEngine.pools(selected)
-                guard revision == poolRevision else { return }
-                pools = result
-            } catch {
-                if revision == poolRevision { summaryError = "Could not combine account limits." }
-            }
+        do {
+            let result = try await poolEngine.pools(selected)
+            guard revision == poolRevision else { return }
+            pools = result
+        } catch {
+            if revision == poolRevision { summaryError = "Could not combine account limits." }
         }
     }
 }
