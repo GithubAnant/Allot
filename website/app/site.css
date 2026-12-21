@@ -25,7 +25,7 @@ button{font:inherit;cursor:pointer}
 .signal{opacity:0}
 .sky::before{content:"";z-index:-1;background:linear-gradient(180deg,transparent 14%,#241d4075 53%,#241d4045 76%,#20151591)}
 .wordmark,.actions,.cta{display:flex;align-items:center}
-.wordmark{position:absolute;top:24px;left:3.2%;font:480 clamp(32px,2.95vw,54px)/1 "Newsreader Variable",Georgia,serif;letter-spacing:-.055em;gap:.2em;color:#201515}
+.wordmark{position:absolute;top:24px;left:3.2%;font:480 clamp(32px,2.95vw,54px)/1 "Newsreader Variable",Georgia,serif;letter-spacing:-.055em;gap:.2em;color:white;z-index:1}
 .wordmark svg{width:1em;height:1em;transform:translateY(-.08em)}
 .intro{
   position:absolute;inset:51% 0 auto;text-align:center;translate:0 -36%;

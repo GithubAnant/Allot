@@ -7,7 +7,10 @@
   container:demo-desktop / inline-size;
   overflow:hidden;
   border-radius:clamp(14px,2vw,28px);
-  box-shadow:0 0 0 1px #20151526,0 40px 80px -40px #20151555;
+  background:#ffffff0d;
+  -webkit-backdrop-filter:saturate(1.12) blur(1px);
+  backdrop-filter:saturate(1.12) blur(1px);
+  box-shadow:0 0 0 1px #ffffffa6,0 0 0 7px #ffffff29,0 28px 65px -20px #17133180;
 }
 .stage {
   --anchor:31.25cqw;
@@ -15,10 +18,10 @@
   min-height:62.5cqw;
   padding-bottom:3cqw;
 }
-.wallpaper {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
 /* Scale the menu as one 2400 × 72 strip. The two clusters stay at the edges. */
 .menubar {
-  position:relative;height:3cqw;
+  position:relative;height:3cqw;background:#16173552;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
   font:500 1.04cqw/1 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   letter-spacing:-.025em;text-shadow:0 1px 3px #00142655;
 }

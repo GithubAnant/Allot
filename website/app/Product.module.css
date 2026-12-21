@@ -1,9 +1,22 @@
 .product {
   display: grid;
   grid-template-columns: minmax(0,1340px); justify-content:center; padding:0 4vw 6vw;
-  background: #fff9ee;
-  color: #201515;
-  border-bottom: 1px solid #20151538;
+  position:relative;
+  isolation:isolate;
+  background:#7484e0;
+  color:white;
+}
+
+/* One continuous skyline behind the glass and its outer margins. */
+.product::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:min(100%,max(56.28vw,845px));
+  z-index:-1;
+  background:linear-gradient(180deg,#20225044,transparent 45%,transparent 72%,#201515ed),
+    url("/sky.webp") center bottom / max(100%, 1500px) auto no-repeat;
+  mask-image:linear-gradient(transparent,black 18%);
 }
 
 .copy {
@@ -16,55 +29,6 @@
   margin: 0 0 .18em -.04em;
   font: 350 clamp(52px, 6.6vw, 150px)/.95 "Newsreader Variable", Georgia, serif;
   letter-spacing: -.065em;
-}
-
-.switcher {
-  position: relative;
-  margin-top:20px;
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  max-width: 100%;
-  padding: 4px;
-  border-radius: 32px;
-  background: #f1eadd;
-  border: 1px solid #20151518;
-  font-size: clamp(14px, 1.15vw, 19px);
-}
-
-.switcher::before {
-  content: "";
-  position: absolute;
-  inset: 4px auto 4px 4px;
-  width: calc((100% - 8px) / 3);
-  transform: translateX(calc(100% * var(--tab)));
-  border-radius: inherit;
-  background: #211a1b;
-}
-@media (prefers-reduced-motion:no-preference) {
-  .switcher::before { transition: transform .28s cubic-bezier(.22,1,.36,1); }
-  .switcher button, .switcher svg { transition: color .18s; }
-}
-.switcher button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .45em;
-  border: none;
-  background: transparent;
-  border-radius: 30px;
-  padding: .78em clamp(12px, 1.45vw, 26px);
-  color: #463e36;
-  font-weight: 550;
-  letter-spacing: -.025em;
-}
-.switcher button:hover { color: #ab3700; }
-.switcher button[aria-pressed=true] { color: #fff9ee; }
-.switcher button[aria-pressed=true] svg { color: #ff8046; }
-.switcher button:focus-visible { outline: 2px solid #b53c00; outline-offset: 2px; }
-@media (max-width: 365px), (min-width:761px) and (max-width:850px) {
-  .switcher button { padding-inline: 9px; gap: 4px; }
-  .switcher svg { width: 15px; }
 }
 
 .benefits { display:grid; text-align:center }
@@ -82,9 +46,14 @@
 .benefits p[aria-hidden="true"] { visibility:hidden }
 @media (max-width:760px), (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
   .product { padding-inline:clamp(14px,4vw,32px); padding-bottom:36px; }
+  .product::before {
+    height:100%;
+    background-size:100% 100%,auto 88%;
+    background-position:center bottom,32% bottom;
+    mask-image:linear-gradient(transparent 12%,black 34%);
+  }
   .copy { padding:84px 0 24px; }
   .copy h1 { font-size:clamp(42px,12vw,84px); }
-  .switcher { display:none; }
   .benefits p { font-size:clamp(16px,3.7vw,21px); }
 }
 @media (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
