@@ -10,7 +10,7 @@
   box-shadow:0 0 0 1px #20151526,0 40px 80px -40px #20151555;
 }
 .stage {
-  --anchor:32.5cqw;
+  --anchor:31.25cqw;
   --center:min(50cqw,max(216px,var(--anchor)));
   min-height:62.5cqw;
   padding-bottom:3cqw;
@@ -26,7 +26,7 @@
 .finder {left:1.55%;gap:1.65cqw}
 .finder svg {width:1.12cqw;height:1.12cqw}
 .finder b {font-weight:700}
-.status {right:0;width:30.83333%;gap:1.25cqw;white-space:nowrap}
+.status {pointer-events:none;right:0;width:30.83333%;gap:1.25cqw;white-space:nowrap}
 .status svg {width:18.75cqw;flex:none}
 .status svg g:last-child {filter:drop-shadow(0 0 3px #6fc6ff)}
 /* A menu extra belongs immediately before the system status group. */
@@ -35,8 +35,8 @@
   display:grid;place-items:center;width:clamp(28px,2.6cqw,36px);height:80%;
   background:transparent;border:none;border-radius:6px;color:white;cursor:pointer;padding:0;
 }
-.menubar button svg {width:clamp(15px,1.4cqw,19px)}
-.menubar button:hover,.menubar button[aria-expanded=true] {background:#ffffff38}
+.menubar button svg {width:clamp(13px,1.12cqw,16px)}
+.menubar button:active svg {opacity:.7}
 .menubar button:focus-visible {outline:2px solid white;outline-offset:-2px}
 .popover {
   position:relative;width:min(400px,94%);margin-top:10px;
@@ -51,7 +51,7 @@
 }
 .popover[aria-hidden=true] {visibility:hidden}
 @container demo-desktop (max-width:1000px) {
-  .stage {--anchor:328px}
+  .stage {--anchor:314px}
   .menubar {height:32px;font-size:12px}
   .finder {gap:14px}
   .finder svg {width:13px;height:13px}
@@ -62,19 +62,19 @@
   .stage {--anchor:min(38cqw,233px)}
   .finder span {display:none}
   .status time {display:none}
-  .status {width:calc(var(--anchor) - 22px)}
+  .status {width:calc(var(--anchor) - 5px)}
   .status svg {width:calc(100% - 8px)}
 }
 @container demo-desktop (max-width:490px) {
   .stage {--center:50cqw}
-  .status {overflow:hidden;justify-content:flex-end;padding-right:7px}
+  .status {width:calc(var(--anchor) - 17px);overflow:hidden;justify-content:flex-end;padding-right:7px}
   .status svg {width:calc(100% * 450 / 308)}
   .extras {display:none}
 }
 @media (max-width:760px), (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
   .desktop {max-width:720px;justify-self:center}
   .stage {padding-bottom:clamp(36px,12cqw,72px)}
-  .menubar {height:48px}
-  .menubar button {width:44px;height:44px}
+  .menubar {height:40px}
+  .menubar button {width:44px;height:44px;top:0;transform:translateX(50%);padding-bottom:4px}
   .popover {width:min(400px,86%)}
 }
