@@ -6,7 +6,9 @@ import Security
 /// Cursor's versioned safeStorage format; credentials never leave memory or their original store.
 enum CursorCredentials {
     static func token(database: String, allowInteraction: Bool = false) async throws -> String {
-        let data = try await Command.run("/usr/bin/sqlite3", ["-readonly", database, "SELECT value FROM ItemTable WHERE key = 'cursorAuth/accessToken' LIMIT 1;"])
+        guard let data = try? await Command.run("/usr/bin/sqlite3", ["-readonly", database, "SELECT value FROM ItemTable WHERE key = 'cursorAuth/accessToken' LIMIT 1;"]) else {
+            throw UsageFailure("Could not read the Cursor profile. Open Cursor and retry.")
+        }
         let stored = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !stored.isEmpty else { throw UsageFailure(L.text("Sign in to Cursor first.")) }
         let prefix = "cursor-safe-storage:v1:"

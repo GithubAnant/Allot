@@ -31,12 +31,12 @@ struct LocalAccounts: Sendable {
     func account(_ local: LocalAccount) -> T3Account {
         if let profile = local.profile {
             let key = local.provider == .cursor ? "localDatabase" : "profilePath"
-            return T3Account(id: "allot-" + local.id.uuidString, provider: local.provider, name: local.name, configuration: [key: profile])
+            return T3Account(id: "allot-" + local.id.uuidString, provider: local.provider, name: local.name, addedInAllot: true, configuration: [key: profile])
         }
         let home = directory.appendingPathComponent("Accounts/\(local.id.uuidString)").path
         let variable = local.provider == .claude ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME"
         return T3Account(id: "allot-" + local.id.uuidString, provider: local.provider, name: local.name, home: home,
-            environment: [variable: home, "ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "CLAUDE_CODE_OAUTH_TOKEN": "", "OPENAI_API_KEY": "", "CODEX_API_KEY": ""])
+            environment: [variable: home, "ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "CLAUDE_CODE_OAUTH_TOKEN": "", "OPENAI_API_KEY": "", "CODEX_API_KEY": ""], addedInAllot: true)
     }
     func add(provider: T3Provider, name: String) throws -> T3Account {
         try commit(prepare(provider: provider, name: name))
@@ -86,10 +86,6 @@ struct LocalAccounts: Sendable {
         var document = try load(); document.accounts += document.removed ?? []; document.removed = nil; document.hidden = []; try save(document)
     }
     static func signIn(_ account: T3Account) async throws {
-        if account.provider == .cursor, let database = account.configuration["localDatabase"] {
-            _ = try await CursorCredentials.token(database: database, allowInteraction: true)
-            return
-        }
         guard [.claude, .codex].contains(account.provider), !account.environmentUnavailable else {
             throw UsageFailure("Sign in from the provider app for this profile.")
         }

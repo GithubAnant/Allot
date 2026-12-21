@@ -64,12 +64,14 @@ struct ProviderLogo: View {
     }
 }
 
-private extension T3Store {
-    var panelWarnings: [(String, String)] {
+extension T3Store {
+    var panelWarnings: [(account: T3Account, message: String)] {
         accounts.compactMap { account in
-            guard account.provider != .opencode, let error = errors[account.id], error != "This account has no subscription limits.",
+            // An installed app or a settings entry alone doesn't imply a subscription.
+            guard account.addedInAllot || limitAccounts[account.id]?.limits.windows.isEmpty == false,
+                  account.provider != .opencode, let error = errors[account.id], error != "This account has no subscription limits.",
                   selectedProvider == nil || selectedProvider == account.provider else { return nil }
-            return (account.name, error)
+            return (account, error)
         }
     }
 }
@@ -94,7 +96,7 @@ struct PanelView: View {
             ZStack {
                 ForEach(T3Metric.allCases, id: \.self) { metric in
                     let visible = metric == store.metric
-                    MetricPage(store: store, metric: metric)
+                    MetricPage(store: store, metric: metric, manageAccounts: manageAccounts)
                         .opacity(visible ? 1 : 0)
                         .allowsHitTesting(visible)
                         .accessibilityHidden(!visible)
@@ -133,6 +135,7 @@ struct PanelView: View {
 private struct MetricPage: View {
     let store: T3Store
     let metric: T3Metric
+    let manageAccounts: () -> Void
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 23) {
@@ -142,7 +145,16 @@ private struct MetricPage: View {
     }
     @ViewBuilder private var limits: some View {
         if store.pools.isEmpty && store.refreshing { Text(L.text("Reading subscription limits…")).foregroundStyle(Color.muted).padding(.vertical, 20) }
-        if store.pools.isEmpty && !store.refreshing && store.panelWarnings.isEmpty { Text(L.text("No limits reported.")).foregroundStyle(Color.muted).padding(.vertical, 20) }
+        if store.pools.isEmpty && !store.refreshing && store.panelWarnings.isEmpty {
+            VStack(spacing: 12) {
+                Text(L.text("No limits reported.")).foregroundStyle(Color.muted)
+                Button(action: manageAccounts) {
+                    Label(L.text("Accounts"), systemImage: "person.crop.circle")
+                        .padding(.horizontal, 12).frame(height: 28)
+                        .background(Color.line, in: RoundedRectangle(cornerRadius: 6))
+                }
+            }.frame(maxWidth: .infinity).padding(.vertical, 28)
+        }
         ForEach(store.pools) { pool in
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -155,12 +167,17 @@ private struct MetricPage: View {
                 ForEach(pool.windows) { window in LimitWindowRow(window: window, pool: pool, accounts: store.limitAccounts) }
             }
         }
-        ForEach(Array(store.panelWarnings.enumerated()), id: \.offset) { _, warning in
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle").font(.system(size: 10))
-                Text(warning.0 + ": " + L.text("Usage unavailable. Check the account sign-in.")).help(warning.1).font(.quota(10)).fixedSize(horizontal: false, vertical: true)
-            }.foregroundStyle(Color(red: 0.98, green: 0.73, blue: 0.15)).padding(.horizontal, 11).padding(.vertical, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        ForEach(store.panelWarnings, id: \.account.id) { warning in
+            HStack(alignment: .top, spacing: 9) {
+                ProviderLogo(provider: warning.account.provider).frame(width: 14, height: 14)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(warning.account.name).font(.quota(12, .medium))
+                    Text(warning.message).foregroundStyle(Color(white: 0.68))
+                        .font(.quota(10)).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 2)
+                Button(L.text("Accounts"), action: manageAccounts)
+            }.padding(.vertical, 3)
         }
     }
     @ViewBuilder private var usage: some View {

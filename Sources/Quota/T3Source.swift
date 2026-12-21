@@ -17,6 +17,21 @@ struct T3Source: Sendable {
         for (id, value) in instances.sorted(by: { $0.key < $1.key }) {
             guard value["enabled"] as? Bool != false, let driver = value["driver"] as? String, let provider = T3Provider.from(driver: driver) else { continue }
             let config = (value["config"] as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+            // Default instances can be written before the corresponding app is installed.
+            if id == driver {
+                switch provider {
+                case .codex, .claude:
+                    let binary = config["binaryPath"] ?? ""
+                    guard binary.isEmpty ? Command.executable(provider.rawValue) != nil :
+                            FileManager.default.isExecutableFile(atPath: binary) else { continue }
+                case .antigravity:
+                    guard !Antigravity.databases(in: homeDirectory).isEmpty else { continue }
+                case .cursor where !FileManager.default.fileExists(atPath: cursorKeyURL(instance: id).path):
+                    // Discover Cursor under its own ID below. Never reuse another profile's cached limits.
+                    continue
+                default: break
+                }
+            }
             var environment = value["environment"] as? [String: String] ?? [:]
             let variables = value["environment"] as? [[String: Any]] ?? []
             for variable in variables {
@@ -49,9 +64,12 @@ struct T3Source: Sendable {
         } else if hidden { return [] }
         return result
     }
-    func cursorKey(instance: String) throws -> String {
+    private func cursorKeyURL(instance: String) -> URL {
         let hash = SHA256.hash(data: Data("6:cursor\(instance)".utf8)).map { String(format: "%02x", $0) }.joined()
-        let path = directory.appendingPathComponent("secrets/provider-auth-\(hash).bin")
+        return directory.appendingPathComponent("secrets/provider-auth-\(hash).bin")
+    }
+    func cursorKey(instance: String) throws -> String {
+        let path = cursorKeyURL(instance: instance)
         guard let data = try? Data(contentsOf: path),
               let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any], value["version"] as? Int == 1,
               let key = value["apiKey"] as? String, !key.isEmpty else { throw UsageFailure("No saved Cursor sign-in found.") }
@@ -77,6 +95,15 @@ enum T3HTTP {
         let session = URLSession(configuration: .ephemeral, delegate: T3NoRedirects(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (data, response) = try await session.data(for: request)
+        if url.host == "api2.cursor.sh", let status = (response as? HTTPURLResponse)?.statusCode {
+            switch status {
+            case 401: throw UsageFailure("Session expired. Sign in again in Cursor, then refresh Allot.")
+            case 403: throw UsageFailure("Cursor denied access to usage for this account.")
+            case 429: throw UsageFailure("Cursor is rate limiting requests. Try again later.")
+            case 500...599: throw UsageFailure("Cursor is temporarily unavailable. Try again later.")
+            default: break
+            }
+        }
         if url.host == "opencode.ai", (response as? HTTPURLResponse)?.statusCode == 401 {
             throw UsageFailure("Sign in again in OpenCode to refresh Go limits.")
         }
@@ -112,7 +139,12 @@ enum T3ClaudeProbe {
                 for byte in chunk {
                     if byte == 10 {
                         defer { line.removeAll(keepingCapacity: true) }
-                        guard let envelope = try? JSONSerialization.jsonObject(with: line) as? [String: Any], envelope["type"] as? String == "control_response", let response = envelope["response"] as? [String: Any], response["subtype"] as? String == "success" else { continue }
+                        guard let envelope = try? JSONSerialization.jsonObject(with: line) as? [String: Any], envelope["type"] as? String == "control_response", let response = envelope["response"] as? [String: Any] else { continue }
+                        if response["subtype"] as? String == "error",
+                           let id = response["request_id"] as? String, ["initialize", "usage"].contains(id) {
+                            throw UsageFailure("Claude Code rejected the quota request. Update Claude Code and retry.")
+                        }
+                        guard response["subtype"] as? String == "success" else { continue }
                         if response["request_id"] as? String == "initialize" { try send("usage", ["subtype": "get_usage", "skip_behaviors": true]) }
                         if response["request_id"] as? String == "usage", let result = response["response"] as? [String: Any] { return try JSONSerialization.data(withJSONObject: result) }
                     } else { line.append(byte) }
@@ -126,7 +158,7 @@ enum T3ClaudeProbe {
 
 struct T3LimitReader: Sendable {
     let source: T3Source
-    func fetch(_ account: T3Account) async throws -> T3LimitAccount {
+    func fetch(_ account: T3Account, allowCursorInteraction: Bool = false) async throws -> T3LimitAccount {
         guard !account.environmentUnavailable else { throw UsageFailure("This account uses protected environment settings. Limits are unavailable.") }
         let limits: T3Limits
         switch account.provider {
@@ -139,7 +171,7 @@ struct T3LimitReader: Sendable {
         case .cursor:
             let access: String
             if let database = account.configuration["localDatabase"] {
-                access = try await CursorCredentials.token(database: database)
+                access = try await CursorCredentials.token(database: database, allowInteraction: allowCursorInteraction)
             } else {
                 let apiKey = try source.cursorKey(instance: account.id)
                 let exchanged = try await T3HTTP.json(URL(string: "https://api2.cursor.sh/auth/exchange_user_api_key")!, token: apiKey, post: true)
@@ -186,7 +218,11 @@ struct T3LimitReader: Sendable {
         return T3Limits(checkedAt: T3Date.iso(), windows: windows, resetCredits: credits)
     }
     static func claude(_ data: Data) throws -> T3Limits {
-        guard let body = try JSONSerialization.jsonObject(with: data) as? [String: Any], body["rate_limits_available"] as? Bool == true, let rates = body["rate_limits"] as? [String: Any] else { throw UsageFailure("Claude could not read usage limits.") }
+        guard let body = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              body["rate_limits_available"] as? Bool == true,
+              let rates = body["rate_limits"] as? [String: Any] else {
+            throw UsageFailure("Claude Code reported no subscription limits. Check the plan and login in Claude Code.")
+        }
         var windows: [T3Window] = []
         for (id, kind, label, duration) in [("five_hour", "session", "Session", 300), ("seven_day", "weekly", "Weekly", 10080)] {
             guard let row = rates[id] as? [String: Any], let used = row["utilization"] as? Double, used.isFinite else { continue }
@@ -203,6 +239,7 @@ struct T3LimitReader: Sendable {
            used["currency"] as? String == limit["currency"] as? String, used["exponent"] as? Int == limit["exponent"] as? Int {
             windows.append(T3Window(id: "monthly_spend", kind: "monthly", label: "Monthly spend", usedPercent: clamp(a / b * 100)))
         }
+        guard !windows.isEmpty else { throw UsageFailure("Claude Code returned no usage windows.") }
         return T3Limits(checkedAt: T3Date.iso(), windows: windows)
     }
     static func cursor(_ body: [String: Any]) throws -> T3Limits {
@@ -213,9 +250,16 @@ struct T3LimitReader: Sendable {
         let duration = end.flatMap { end in start.flatMap { start in end > start && start > 0 ? Int(((end - start) / 60000).rounded()) : nil } }
         let names = [("totalPercentUsed", "Overall"), ("autoPercentUsed", "Cursor Models"), ("apiPercentUsed", "Other Models")]
         let windows = names.compactMap { id, label -> T3Window? in
-            guard let used = plan[id] as? Double, used.isFinite else { return nil }
+            let used: Double
+            if let number = plan[id] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() {
+                used = number.doubleValue
+            } else if let text = plan[id] as? String, let value = Double(text) {
+                used = value
+            } else { return nil }
+            guard used.isFinite else { return nil }
             return T3Window(id: id, kind: "monthly", label: label, usedPercent: clamp(used), resetsAt: reset, windowDurationMins: duration)
         }
+        guard !windows.isEmpty else { throw UsageFailure("Cursor returned no usage percentages for this plan.") }
         return T3Limits(checkedAt: T3Date.iso(), windows: windows)
     }
     private func openCode(_ account: T3Account) async throws -> T3Limits {

@@ -79,7 +79,7 @@ final class T3Store {
                 case .success(let snapshot): limitAccounts[id] = snapshot; errors[id] = nil
                 case .failure(let error):
                     if account.provider == .antigravity || account.provider == .opencode { limitAccounts[id] = nil }
-                    errors[id] = (error as? UsageFailure)?.message ?? "Could not read limits."
+                    errors[id] = UsageFailure.limitMessage(error)
                 }
                 rebuildPools()
             }
@@ -152,15 +152,15 @@ final class T3Store {
         try await updateAccount(account)
     }
 
-    func updateAccount(_ account: T3Account) async throws {
+    func updateAccount(_ account: T3Account, allowCursorInteraction: Bool = false) async throws {
         do {
-            let result = try await T3LimitReader(source: source).fetch(account)
+            let result = try await T3LimitReader(source: source).fetch(account, allowCursorInteraction: allowCursorInteraction)
             guard accounts.contains(where: { $0.id == account.id }) else { return }
             limitAccounts[account.id] = result
             errors[account.id] = nil
             rebuildPools()
         } catch {
-            errors[account.id] = (error as? UsageFailure)?.message ?? error.localizedDescription
+            errors[account.id] = UsageFailure.limitMessage(error)
             throw error
         }
     }
@@ -184,8 +184,7 @@ final class T3Store {
             }
             draft = LocalAccount(id: UUID(), provider: provider, name: name, profile: file.path)
             let candidate = local.account(draft)
-            if provider == .cursor { try await LocalAccounts.signIn(candidate) }
-            let snapshot = try await T3LimitReader(source: source).fetch(candidate)
+            let snapshot = try await T3LimitReader(source: source).fetch(candidate, allowCursorInteraction: provider == .cursor)
             _ = try local.commit(draft)
             accounts = source.accounts()
             limitAccounts[candidate.id] = snapshot

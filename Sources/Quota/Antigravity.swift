@@ -13,14 +13,25 @@ enum Antigravity {
     }
 
     static func read(databases: [URL], now: Date = Date()) async throws -> T3Limits {
+        var failure = "Open Antigravity IDE and sign in to load model limits."
+        var expired = false
         for database in databases {
             let query = "SELECT value FROM ItemTable WHERE key='antigravityUnifiedStateSync.userStatus' AND length(value)<1000000 LIMIT 1"
-            guard let data = try? await Command.run("/usr/bin/sqlite3", ["-readonly", database.path, query]),
-                  let record = Data(base64Encoded: data, options: .ignoreUnknownCharacters),
-                  let windows = try? parse(record, now: now), !windows.isEmpty else { continue }
-            return T3Limits(checkedAt: T3Date.iso(now), windows: windows)
+            guard let data = try? await Command.run("/usr/bin/sqlite3", ["-readonly", database.path, query]) else {
+                failure = "Could not read the IDE profile. Open the IDE and retry."
+                continue
+            }
+            guard !data.isEmpty else { continue }
+            guard let record = Data(base64Encoded: data, options: .ignoreUnknownCharacters),
+                  let windows = try? parse(record, now: .distantPast), !windows.isEmpty else {
+                failure = "No readable model quotas in this IDE profile."
+                continue
+            }
+            let current = windows.filter { (T3Date.parse($0.resetsAt) ?? .distantPast) > now }
+            if current.isEmpty { expired = true; continue }
+            return T3Limits(checkedAt: T3Date.iso(now), windows: current)
         }
-        throw UsageFailure("Open Antigravity IDE to refresh model limits.")
+        throw UsageFailure(expired ? "Cached limits expired. Open Antigravity IDE, then refresh Allot." : failure)
     }
 
     static func parse(_ record: Data, now: Date) throws -> [T3Window] {

@@ -44,16 +44,23 @@ struct AccountsView: View {
                     ForEach(store.accounts) { account in
                         HStack {
                             ProviderLogo(provider: account.provider).frame(width: 14, height: 14)
-                            Text(account.name).lineLimit(1).help(account.name)
-                            if let error = store.errors[account.id] {
-                                Image(systemName: "info.circle").foregroundStyle(Color.muted).help(error)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(account.name).lineLimit(1).help(account.name)
+                                if let error = store.errors[account.id], error != "This account has no subscription limits." {
+                                    Text(error).font(.quota(10)).foregroundStyle(Color.muted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                             Spacer()
-                            if [.claude, .codex].contains(account.provider) || account.configuration["localDatabase"] != nil {
+                            if account.provider == .antigravity, store.errors[account.id] != nil,
+                               let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.antigravity-ide")
+                                ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.antigravity") {
+                                Button("Open IDE") { NSWorkspace.shared.open(app) }
+                            } else if [.claude, .codex].contains(account.provider) || account.configuration["localDatabase"] != nil {
                                 Button(L.text("Sign in")) {
                                     perform {
-                                        try await LocalAccounts.signIn(account)
-                                        try await store.updateAccount(account)
+                                        if account.provider != .cursor { try await LocalAccounts.signIn(account) }
+                                        try await store.updateAccount(account, allowCursorInteraction: account.provider == .cursor)
                                     }
                                 }.foregroundStyle(Color(white: 0.7))
                             }

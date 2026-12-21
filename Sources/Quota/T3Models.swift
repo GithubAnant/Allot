@@ -26,6 +26,7 @@ struct T3Account: Identifiable, Sendable {
     var home: String?
     var environment: [String: String] = [:]
     var environmentUnavailable = false
+    var addedInAllot = false
     var configuration: [String: String] = [:]
 }
 struct T3Window: Codable, Sendable {
@@ -125,6 +126,18 @@ struct UsageFailure: LocalizedError, Sendable {
     var message: String
     init(_ message: String) { self.message = message }
     var errorDescription: String? { message }
+
+    static func limitMessage(_ error: Error) -> String {
+        if let known = error as? UsageFailure { return known.message }
+        if let network = error as? URLError {
+            switch network.code {
+            case .notConnectedToInternet: return "Offline. Reconnect and refresh."
+            case .timedOut: return "Usage request timed out. Try again."
+            default: return "Could not reach the provider. Check your connection."
+            }
+        }
+        return "Could not read limits. Try refreshing."
+    }
 }
 enum T3Date {
     static func iso(_ date: Date = Date()) -> String { ISO8601DateFormatter().string(from: date) }
