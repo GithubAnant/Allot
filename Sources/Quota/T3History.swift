@@ -79,7 +79,15 @@ actor T3History {
                 do {
                     if provider == "antigravity" {
                         let sessionID = cached["sessionId"] as? String ?? URL(fileURLWithPath: path).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
-                        let document = try AntigravityHistory.cacheDocument(path: path, sessionID: sessionID, size: size, mtimeMs: stamp)
+                        guard let document = try AntigravityHistory.cacheDocument(path: path, sessionID: sessionID, size: size, mtimeMs: stamp) else {
+                            // Older logs have messages but no counts. Keep any previously imported usage.
+                            var metadata = cached
+                            metadata["size"] = size
+                            metadata["mtimeMs"] = stamp
+                            if cached["size"] as? Int == -1 { metadata["noUsage"] = true }
+                            files[path] = metadata
+                            continue
+                        }
                         _ = try engine.call("loadHistoryCacheJSON", json: document)
                         files[path] = ["path": path, "provider": provider, "sessionId": sessionID, "size": size, "mtimeMs": stamp]
                     } else {
@@ -96,13 +104,23 @@ actor T3History {
         }
         let settings = source.settings()
         let ratesURL = root.appendingPathComponent("usage-model-rates.json")
-        if bundledRates == nil { bundledRates = QuotaResources.bundle.url(forResource: "ModelRates", withExtension: "json")
-            .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:] }
+        if bundledRates == nil {
+            bundledRates = QuotaResources.bundle.url(forResource: "ModelRates", withExtension: "json")
+                .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+            // Standard Gemini API prices per million tokens, https://aistudio.google.com/docs/pricing (2026-12-21).
+            for (model, input, cached, output) in [("gemini-4-carbon", 4.0, 0.20, 20.0),
+                                                   ("gemini-4-neon", 3.0, 0.15, 15.0),
+                                                   ("gemini-helium", 1.5, 0.075, 7.5)] {
+                bundledRates?["gemini/\(model)"] = ["input_cost_per_token": input / 1e6,
+                                                  "cache_read_input_token_cost": cached / 1e6,
+                                                  "output_cost_per_token": output / 1e6]
+            }
+        }
         let importedRates = (try? Data(contentsOf: ratesURL)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?["document"] as? [String: Any] ?? [:]
         let document = (bundledRates ?? [:]).merging(importedRates) { _, imported in imported }
         let cursorURL = ["usage-cursor-account-cache-v2.json", "usage-cursor-account-cache-v1.json"].map { root.appendingPathComponent($0) }.first { FileManager.default.fileExists(atPath: $0.path) } ?? root.appendingPathComponent("usage-cursor-account-cache-v2.json")
         let cursor = (try? Data(contentsOf: cursorURL)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? NSNull()
-        guard hasOpenCode || !files.isEmpty || !(cursor is NSNull) else { throw UsageFailure("No usage history found on this Mac.") }
+        guard hasOpenCode || files.values.contains(where: { $0["noUsage"] as? Bool != true }) || !(cursor is NSNull) else { throw UsageFailure("No usage history found on this Mac.") }
         let now = Date(), calendar = Calendar.current
         let start = days == 0 ? Date(timeIntervalSince1970: 0) : days == 1 ? now.addingTimeInterval(-86400) : calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now))!
         let formatter = DateFormatter(); formatter.locale = Locale(identifier: "en_CA"); formatter.dateFormat = "yyyy-MM-dd"

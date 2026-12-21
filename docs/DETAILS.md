@@ -12,7 +12,7 @@ The official provider CLIs are required for Claude/Codex authentication and quot
 | Claude | Live usage-only Claude Code SDK control request | Local project scans; optional T3 records |
 | Cursor | Live current-period quota from the Cursor app or an existing T3 sign-in | T3’s saved account-usage cache |
 | OpenCode Go | Local OpenCode key and Go usage endpoint. An expired key requires signing in again. | Local OpenCode database, including other models. Reported cost when positive, otherwise an API estimate. |
-| Antigravity | Live quota query via the local `agy` CLI (`agy usage --json`, no model turn), with fallback to unexpired Antigravity IDE cache. | Local Antigravity transcript scans (`~/.gemini/antigravity/brain`); optional T3 records |
+| Antigravity | Live quota query via the local `agy` CLI (`agy usage --json`, no model turn), with fallback to unexpired Antigravity IDE cache. | Local transcripts in `~/.gemini/{antigravity,antigravity-ide}/brain` when token counts are present. Older sessions without counts cannot be estimated. Optional T3 records. |
 | Other T3 providers | No implemented subscription-quota transport | Available normalized T3 history |
 
 Gemini CLI, GitHub Copilot, Windsurf, Perplexity and standalone Grok subscription limits are **not implemented**. The app does not substitute developer API spending for subscription quota.
@@ -23,7 +23,7 @@ Click a countdown in Limits to see that account’s scheduled resets. When Codex
 
 ## What the numbers mean
 
-- **Cost is an API-equivalent estimate, not your subscription bill.** An offline LiteLLM price snapshot is bundled ([source revision](MODEL-RATES-SOURCE.json)); optional T3 rates, aliases and overrides take precedence. Snapshot prices may become stale; missing models remain unpriced.
+- **Cost estimates show what the same usage would cost through the API.** Your subscription bill may differ. Allot bundles a [LiteLLM price snapshot](MODEL-RATES-SOURCE.json) with [Google’s standard rates](https://aistudio.google.com/docs/pricing) for Gemini Carbon, Neon and Helium as of December 21, 2026. Optional T3 rates, aliases and overrides take precedence. Models without a known rate stay unpriced.
 - Cursor limits refresh live. Cursor **cost/token history** updates when T3 syncs its account-usage cache; Allot does not fetch a new event ledger.
 - Unavailable quota/reset data stays unavailable; it is never presented as a measured zero or an invented reset time.
 - OpenCode connection errors appear on hover in Accounts. Local history takes priority over imported OpenCode records to avoid double counting. When a reported token total exceeds the category breakdown, the difference counts toward estimated output cost.

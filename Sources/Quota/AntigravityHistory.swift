@@ -36,8 +36,9 @@ enum AntigravityHistory {
         }
     }
 
-    static func cacheDocument(path: String, sessionID: String, size: Int, mtimeMs: Double) throws -> Data {
+    static func cacheDocument(path: String, sessionID: String, size: Int, mtimeMs: Double) throws -> Data? {
         let rows = try parseFile(path: path, sessionID: sessionID)
+        guard !rows.isEmpty else { return nil }
         var models: [String] = []
         var modelIndex: [String: Int] = [:]
         func index(of name: String) -> Int {
@@ -98,37 +99,35 @@ enum AntigravityHistory {
                 pending.removeSubrange(..<cursor)
             }
         }
-        guard pending.isEmpty else { throw UsageFailure("Transcript writer has an unfinished record.") }
+        // A final complete record can lack a newline. Retry a partial tail when the file grows.
+        if !pending.isEmpty, let row = parseLine(pending, sessionID: sessionID) { rows.append(row) }
         return rows
     }
 
+    private struct Metadata: Decodable {
+        let source, created_at: String
+        let model: String?
+        let step_index: Int?
+        let input_tokens, output_tokens: Int
+        let cache_read_tokens: Int?
+    }
+
     private static func parseLine(_ data: Data.SubSequence, sessionID: String) -> UsageRow? {
-        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              object["source"] as? String == "MODEL",
-              let createdAt = object["created_at"] as? String,
-              let date = T3Date.parse(createdAt) else { return nil }
-        let uncached = nonNegativeTokenCount(object["input_tokens"])
-        let cached = nonNegativeTokenCount(object["cache_read_tokens"]) ?? 0
-        let output = nonNegativeTokenCount(object["output_tokens"])
-        guard let uncachedInput = uncached, let outputTokens = output,
-              uncachedInput + cached + outputTokens > 0 else { return nil }
-        let rawModel = (object["model"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let model = (rawModel?.isEmpty == false ? rawModel! : "unknown")
-        let stepKey = (object["step_index"] as? Int).map { "\(sessionID):\($0)" }
+        guard let entry = try? JSONDecoder().decode(Metadata.self, from: data),
+              entry.source == "MODEL", let date = T3Date.parse(entry.created_at) else { return nil }
+        let input = entry.input_tokens, cached = entry.cache_read_tokens ?? 0, output = entry.output_tokens
+        guard input >= 0, cached >= 0, output >= 0,
+              input > 0 || cached > 0 || output > 0 else { return nil }
+        let name = entry.model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let model = name.isEmpty ? "unknown" : name
         return UsageRow(
             timestampMs: date.timeIntervalSince1970 * 1000,
             model: model,
             rateModel: normalizedRateModel(model),
-            uncachedInput: uncachedInput,
-            cachedInput: cached,
-            output: outputTokens,
-            dedupeKey: stepKey
+            uncachedInput: Double(input),
+            cachedInput: Double(cached),
+            output: Double(output),
+            dedupeKey: entry.step_index.map { "antigravity:\(sessionID):\($0)" }
         )
-    }
-
-    private static func nonNegativeTokenCount(_ value: Any?) -> Double? {
-        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
-        let count = number.doubleValue
-        return count.isFinite && count >= 0 ? count : nil
     }
 }

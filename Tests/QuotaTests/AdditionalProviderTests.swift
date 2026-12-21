@@ -205,7 +205,39 @@ final class AdditionalProviderTests: XCTestCase {
         XCTAssertEqual(carbon.unpricedRecords, 0)
         let neon = try XCTUnwrap(summary.models.first { $0.model == "gemini-4-neon-high" })
         XCTAssertEqual(neon.totalTokens, 1700)
-        XCTAssertEqual(neon.unpricedRecords, 1)
+        XCTAssertEqual(neon.unpricedRecords, 0)
+        XCTAssertEqual(carbon.costUsd, 0.064, accuracy: 1e-9)
+        XCTAssertEqual(neon.costUsd, 0.00465, accuracy: 1e-9)
+    }
+
+    func testLegacyAntigravityLogThenUsage() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let logs = root.appendingPathComponent(".gemini/antigravity-ide/brain/session/.system_generated/logs")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        let url = logs.appendingPathComponent("transcript.jsonl")
+        let source = T3Source(directory: root, localAccounts: LocalAccounts(directory: root),
+                              cursorDatabase: root.appendingPathComponent("no-cursor"), homeDirectory: root)
+        let history = T3History(source: source)
+        let now = T3Date.iso()
+        let legacy = #"{"source":"MODEL","created_at":"\#(now)","content":"private"}"#
+        try legacy.write(to: url, atomically: true, encoding: .utf8)
+        do {
+            _ = try await history.summary(days: 1, scan: true)
+            XCTFail("A legacy log should not report zero cost")
+        } catch is UsageFailure {}
+        let helium = #"{"source":"MODEL","created_at":"\#(now)","model":"gemini-helium-xhigh","input_tokens":1000,"cache_read_tokens":100,"output_tokens":200}"#
+        let unknown = #"{"source":"MODEL","created_at":"\#(now)","model":"not-priced","input_tokens":1,"output_tokens":1}"#
+        let invalid = #"{"source":"MODEL","created_at":"\#(now)","input_tokens":true,"output_tokens":100}"#
+        let lines = [legacy, helium, invalid, unknown].joined(separator: "\n")
+        try lines.write(to: url, atomically: true, encoding: .utf8)
+        let (result, _, _) = try await history.summary(days: 1, scan: true)
+        XCTAssertEqual(result.totalTokens, 1302)
+        XCTAssertEqual(result.costUsd, 0.0030075, accuracy: 1e-9)
+        XCTAssertEqual(result.models.first { $0.model == "not-priced" }?.unpricedRecords, 1)
+        try (lines + "\n{").write(to: url, atomically: true, encoding: .utf8)
+        let (partial, _, _) = try await history.summary(days: 1, scan: true)
+        XCTAssertEqual(partial.totalTokens, result.totalTokens)
     }
     func testOpenCodeHistory() throws {
         let engine = try T3Engine()
