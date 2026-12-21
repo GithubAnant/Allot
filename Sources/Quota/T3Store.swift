@@ -85,6 +85,7 @@ final class T3Store {
             }
         }
         await historyRefresh
+        await rebuildPoolsNow()
         if let data = try? JSONEncoder().encode(limitAccounts) { UserDefaults.standard.set(data, forKey: "t3-port-limits") }
         refreshing = false
     }
@@ -203,18 +204,19 @@ final class T3Store {
     }
     func restoreAccounts() throws { try source.localAccounts.restoreDiscovered(); accounts = source.accounts() }
     private func rebuildPools() {
+        Task { await rebuildPoolsNow() }
+    }
+    private func rebuildPoolsNow() async {
         poolRevision += 1
         let revision = poolRevision
         let selected = Array(limitAccounts.values.filter { selectedProvider == nil || T3Provider.from(driver: $0.driver) == selectedProvider })
         guard !selected.isEmpty else { pools = []; return }
-        Task {
-            do {
-                let result = try await poolEngine.pools(selected)
-                guard revision == poolRevision else { return }
-                pools = result
-            } catch {
-                if revision == poolRevision { summaryError = "Could not combine account limits." }
-            }
+        do {
+            let result = try await poolEngine.pools(selected)
+            guard revision == poolRevision else { return }
+            pools = result
+        } catch {
+            if revision == poolRevision { summaryError = "Could not combine account limits." }
         }
     }
 }

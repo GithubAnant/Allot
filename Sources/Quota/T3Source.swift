@@ -25,7 +25,7 @@ struct T3Source: Sendable {
                     guard binary.isEmpty ? Command.executable(provider.rawValue) != nil :
                             FileManager.default.isExecutableFile(atPath: binary) else { continue }
                 case .antigravity:
-                    guard !Antigravity.databases(in: homeDirectory).isEmpty else { continue }
+                    guard Antigravity.isAvailable(in: homeDirectory, binaryPath: config["binaryPath"]) else { continue }
                 case .cursor where !FileManager.default.fileExists(atPath: cursorKeyURL(instance: id).path):
                     // Discover Cursor under its own ID below. Never reuse another profile's cached limits.
                     continue
@@ -54,7 +54,9 @@ struct T3Source: Sendable {
            !result.contains(where: { $0.provider == .opencode && ($0.configuration["serverUrl"] ?? "").isEmpty }) {
             result.append(T3Account(id: "opencode-local", provider: .opencode, name: "OpenCode Go"))
         }
-        if !Antigravity.databases(in: homeDirectory).isEmpty, !result.contains(where: { $0.provider == .antigravity }) {
+        if Antigravity.isAvailable(in: homeDirectory),
+           !result.contains(where: { $0.provider == .antigravity }),
+           !instances.values.contains(where: { $0["driver"] as? String == T3Provider.antigravity.driver }) {
             result.append(T3Account(id: "antigravity-local", provider: .antigravity, name: "Antigravity"))
         }
         if let document = try? localAccounts.load() {
@@ -181,8 +183,15 @@ struct T3LimitReader: Sendable {
             let body = try await T3HTTP.json(URL(string: "https://api2.cursor.sh/aiserver.v1.DashboardService/GetCurrentPeriodUsage")!, token: access, post: true)
             limits = try Self.cursor(body)
         case .antigravity:
-            let files = account.configuration["profilePath"].map { [URL(fileURLWithPath: $0)] } ?? Antigravity.databases(in: source.homeDirectory)
-            limits = try await Antigravity.read(databases: files)
+            if let profile = account.configuration["profilePath"] {
+                limits = try await Antigravity.read(databases: [URL(fileURLWithPath: profile)])
+            } else {
+                limits = try await Antigravity.read(
+                    in: source.homeDirectory,
+                    binaryPath: account.configuration["binaryPath"],
+                    environment: account.environment
+                )
+            }
         case .opencode: limits = try await openCode(account)
         default: throw UsageFailure("This account has no subscription limits.")
         }
