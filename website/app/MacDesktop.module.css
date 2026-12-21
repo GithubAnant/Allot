@@ -13,7 +13,7 @@
   box-shadow:0 0 0 1px #ffffffa6,0 0 0 7px #ffffff29,0 28px 65px -20px #17133180;
 }
 .stage {
-  --anchor:31.25cqw;
+  --anchor:31.75cqw;
   --center:min(50cqw,max(216px,var(--anchor)));
   min-height:62.5cqw;
   padding-bottom:3cqw;
@@ -54,7 +54,7 @@
 }
 .popover[aria-hidden=true] {visibility:hidden}
 @container demo-desktop (max-width:1000px) {
-  .stage {--anchor:314px}
+  .stage {--anchor:320px}
   .menubar {height:32px;font-size:12px}
   .finder {gap:14px}
   .finder svg {width:13px;height:13px}
@@ -65,12 +65,12 @@
   .stage {--anchor:min(38cqw,233px)}
   .finder span {display:none}
   .status time {display:none}
-  .status {width:calc(var(--anchor) - 5px)}
+  .status {width:calc(var(--anchor) - 11px)}
   .status svg {width:calc(100% - 8px)}
 }
 @container demo-desktop (max-width:490px) {
   .stage {--center:50cqw}
-  .status {width:calc(var(--anchor) - 17px);overflow:hidden;justify-content:flex-end;padding-right:7px}
+  .status {width:calc(var(--anchor) - 21px);overflow:hidden;justify-content:flex-end;padding-right:7px}
   .status svg {width:calc(100% * 450 / 308)}
   .extras {display:none}
 }

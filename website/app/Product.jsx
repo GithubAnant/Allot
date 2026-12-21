@@ -15,7 +15,6 @@ const views = [
   },
   {
     name: "Limits",
-    benefit: "See how much you have left on each plan and when each limit resets.",
   },
 ];
 
@@ -31,7 +30,7 @@ export default function Product({children}) {
       </div>
       <Preview active={active} views={views} onChange={setActive} open={open} setOpen={setOpen}/>
       <div className={styles.benefits} aria-live="polite">
-        {views.map(view => (
+        {views.map(view => view.benefit && (
           <p key={view.name} aria-hidden={active !== view}>{view.benefit}</p>
         ))}
       </div>
