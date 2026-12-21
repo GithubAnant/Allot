@@ -7,7 +7,7 @@ export default function Footer() {
   return <footer className={styles.footer}>
     <img loading="lazy" decoding="async" className={styles.art} src="/horizon.webp" width="2172" height="724" alt=""/>
     <div className={styles.copy}>
-      <h2>Know what’s<br/>left.</h2>
+      <h2>Know what’s left.</h2>
       <a href={repo + "/releases/latest/download/Allot.zip"} className="cta download">
         <AppleIcon/>Download for Mac
       </a>
