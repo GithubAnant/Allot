@@ -151,6 +151,43 @@ final class AdditionalProviderTests: XCTestCase {
         let poolDrivers = await MainActor.run { store.pools.map(\.driver) }
         XCTAssertEqual(poolDrivers, ["antigravity"], diag)
     }
+    func testAntigravityHistoryTranscriptScanAndPricing() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let logs = root.appendingPathComponent(".gemini/antigravity/brain/session-1/.system_generated/logs")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        let now = T3Date.iso()
+        let lines: [[String: Any]] = [
+            ["step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "created_at": now, "model": "gemini-4-carbon-medium", "input_tokens": 10000, "cache_read_tokens": 20000, "output_tokens": 1000, "content": "private text must never enter usage"],
+            ["step_index": 1, "type": "PLANNER_RESPONSE", "source": "MODEL", "created_at": now, "model": "gemini-4-carbon-medium", "input_tokens": 10000, "cache_read_tokens": 20000, "output_tokens": 1000],
+            ["step_index": 2, "type": "PLANNER_RESPONSE", "source": "MODEL", "created_at": now, "model": "gemini-4-neon-high", "input_tokens": 500, "cache_read_tokens": 1000, "output_tokens": 200],
+            ["step_index": 3, "type": "CHECKPOINT", "source": "SYSTEM", "created_at": now, "input_tokens": 99999, "output_tokens": 9999],
+            ["step_index": 4, "type": "GENERIC", "source": "MODEL", "created_at": now, "content": "mentions input_tokens in text"],
+        ]
+        var fileData = Data()
+        for entry in lines {
+            fileData.append(try JSONSerialization.data(withJSONObject: entry))
+            fileData.append(10)
+        }
+        try fileData.write(to: logs.appendingPathComponent("transcript.jsonl"))
+
+        let source = T3Source(directory: root.appendingPathComponent("no-t3"),
+                              localAccounts: LocalAccounts(directory: root.appendingPathComponent("Allot")),
+                              cursorDatabase: root.appendingPathComponent("no-cursor"),
+                              homeDirectory: root)
+        let (summary, _, notices) = try await T3History(source: source).summary(days: 30, scan: true)
+        XCTAssertTrue(notices.isEmpty)
+        XCTAssertEqual(summary.totalTokens, 32700)
+        XCTAssertEqual(summary.sessions, 1)
+        XCTAssertGreaterThan(summary.costUsd, 0)
+        XCTAssertEqual(summary.providers.map(\.provider), ["antigravity"])
+        let carbon = try XCTUnwrap(summary.models.first { $0.model == "gemini-4-carbon-medium" })
+        XCTAssertEqual(carbon.totalTokens, 31000)
+        XCTAssertEqual(carbon.unpricedRecords, 0)
+        let neon = try XCTUnwrap(summary.models.first { $0.model == "gemini-4-neon-high" })
+        XCTAssertEqual(neon.totalTokens, 1700)
+        XCTAssertEqual(neon.unpricedRecords, 1)
+    }
     func testOpenCodeHistory() throws {
         let engine = try T3Engine()
         let rows: [[Any]] = [[1000,"a","test",100,50,5,20,4,175,0.25],[2000,"a","test",100,50,5,20,4,179,0.5]]

@@ -64,17 +64,29 @@ actor T3History {
                     files[url.path] = ["path": url.path, "provider": provider, "size": -1, "mtimeMs": 0.0]
                 }
             }
+            for item in AntigravityHistory.transcriptFiles(in: userHome) where files[item.url.path] == nil {
+                guard let info = try? item.url.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]), info.isRegularFile == true,
+                      let modified = info.contentModificationDate, modified.timeIntervalSince1970 * 1000 >= cutoff else { continue }
+                files[item.url.path] = ["path": item.url.path, "provider": "antigravity", "sessionId": item.sessionID, "size": -1, "mtimeMs": 0.0]
+            }
             for (path, cached) in files {
-                guard let provider = cached["provider"] as? String, ["claude", "codex"].contains(provider),
+                guard let provider = cached["provider"] as? String, ["claude", "codex", "antigravity"].contains(provider),
                       let attributes = try? FileManager.default.attributesOfItem(atPath: path),
                       let modified = attributes[.modificationDate] as? Date, modified.timeIntervalSince1970 * 1000 >= cutoff,
                       let size = attributes[.size] as? Int else { continue }
                 let stamp = modified.timeIntervalSince1970 * 1000
                 guard abs(stamp - (cached["mtimeMs"] as? Double ?? 0)) > 1 || size != cached["size"] as? Int else { continue }
                 do {
-                    let lines = try Self.projectedLines(path: path, provider: provider)
-                    _ = try engine.call("updateHistoryTranscriptJSON", object: ["path": path, "provider": provider, "lines": lines, "size": size, "mtimeMs": stamp])
-                    files[path] = ["path": path, "provider": provider, "size": size, "mtimeMs": stamp]
+                    if provider == "antigravity" {
+                        let sessionID = cached["sessionId"] as? String ?? URL(fileURLWithPath: path).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
+                        let document = try AntigravityHistory.cacheDocument(path: path, sessionID: sessionID, size: size, mtimeMs: stamp)
+                        _ = try engine.call("loadHistoryCacheJSON", json: document)
+                        files[path] = ["path": path, "provider": provider, "sessionId": sessionID, "size": size, "mtimeMs": stamp]
+                    } else {
+                        let lines = try Self.projectedLines(path: path, provider: provider)
+                        _ = try engine.call("updateHistoryTranscriptJSON", object: ["path": path, "provider": provider, "lines": lines, "size": size, "mtimeMs": stamp])
+                        files[path] = ["path": path, "provider": provider, "size": size, "mtimeMs": stamp]
+                    }
                 } catch { notices.append("Some history could not refresh. Saved records were kept.") }
             }
         }
