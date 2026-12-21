@@ -8,7 +8,7 @@ enum Command {
         return paths.map { "\($0)/\(name)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
     static func run(_ executable: String, _ arguments: [String], input: String? = nil,
-                    environment: [String: String] = [:], responseID: Int? = nil, allowFailureOutput: Bool = false, timeout seconds: Double = 30) async throws -> Data {
+                    environment: [String: String] = [:], responseID: Int? = nil, allowFailureOutput: Bool = false, includeStandardError: Bool = false, timeout seconds: Double = 30) async throws -> Data {
         try await Task.detached(priority: .utility) {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: executable)
@@ -16,7 +16,7 @@ enum Command {
             process.environment = ProcessInfo.processInfo.environment.merging(environment) { _, new in new }
             let output = Pipe(), stdin = Pipe()
             process.standardOutput = output
-            process.standardError = FileHandle.nullDevice
+            process.standardError = includeStandardError ? output : FileHandle.nullDevice
             process.standardInput = stdin
             let timeout = DispatchWorkItem { if process.isRunning { process.terminate() } }
             try process.run()

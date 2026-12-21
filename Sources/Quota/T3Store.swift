@@ -29,24 +29,26 @@ final class T3Store {
     @ObservationIgnored private var recentRanges: [RangeKey: Snapshot] = [:]
     private let poolEngine = T3PoolEngine()
     private var poolRevision = 0
+    private let defaults: UserDefaults
     private let source: T3Source
     private let history: T3History
     private var timer: Task<Void, Never>?
     private var lastRefresh = Date.distantPast
-    init(source: T3Source = T3Source()) {
+    init(source: T3Source = T3Source(), defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         self.source = source; history = T3History(source: source)
         accounts = source.accounts()
         for range in Self.ranges {
-            if let data = UserDefaults.standard.data(forKey: "allot-range-\(range)"),
+            if let data = defaults.data(forKey: "allot-range-\(range)"),
                let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data) {
                 recentRanges[RangeKey(days: range, provider: nil)] = snapshot
             }
         }
         displayRange()
-        if summary == nil, let data = UserDefaults.standard.data(forKey: "t3-port-summary") {
+        if summary == nil, let data = defaults.data(forKey: "t3-port-summary") {
             summary = try? JSONDecoder().decode(T3Summary.self, from: data)
         }
-        if let data = UserDefaults.standard.data(forKey: "t3-port-limits"), let cached = try? JSONDecoder().decode([String: T3LimitAccount].self, from: data) { limitAccounts = cached.filter { id, snapshot in snapshot.driver != "antigravity" && accounts.contains { $0.id == id } }; rebuildPools() }
+        if let data = defaults.data(forKey: "t3-port-limits"), let cached = try? JSONDecoder().decode([String: T3LimitAccount].self, from: data) { limitAccounts = cached.filter { id, snapshot in snapshot.driver != "antigravity" && accounts.contains { $0.id == id } }; rebuildPools() }
     }
     func start() {
         timer?.cancel()
@@ -90,7 +92,7 @@ final class T3Store {
         }
         await historyRefresh
         await rebuildPoolsNow()
-        if let data = try? JSONEncoder().encode(limitAccounts) { UserDefaults.standard.set(data, forKey: "t3-port-limits") }
+        if let data = try? JSONEncoder().encode(limitAccounts) { defaults.set(data, forKey: "t3-port-limits") }
         refreshing = false
     }
 
@@ -135,7 +137,7 @@ final class T3Store {
                 recentRanges[key] = snapshot
                 if key == currentRange { displayRange() }
                 if key.provider == nil, let data = try? JSONEncoder().encode(snapshot) {
-                    UserDefaults.standard.set(data, forKey: "allot-range-\(key.days)")
+                    defaults.set(data, forKey: "allot-range-\(key.days)")
                 }
             } catch {
                 if key == currentRange || rescan {
@@ -217,7 +219,7 @@ final class T3Store {
         try source.localAccounts.remove(account)
         accounts = source.accounts(); limitAccounts[account.id] = nil; errors[account.id] = nil
         rebuildPools()
-        if let data = try? JSONEncoder().encode(limitAccounts) { UserDefaults.standard.set(data, forKey: "t3-port-limits") }
+        if let data = try? JSONEncoder().encode(limitAccounts) { defaults.set(data, forKey: "t3-port-limits") }
     }
     func restoreAccounts() throws { try source.localAccounts.restoreDiscovered(); accounts = source.accounts() }
     private func rebuildPools() {

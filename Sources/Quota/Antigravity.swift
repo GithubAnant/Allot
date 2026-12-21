@@ -39,42 +39,40 @@ enum Antigravity {
     }
 
     static func read(in home: URL, binaryPath: String? = nil, environment: [String: String] = [:], now: Date = Date()) async throws -> T3Limits {
-        if let binaryPath, !binaryPath.isEmpty {
-            guard let binary = executable(in: home, binaryPath: binaryPath) else {
-                throw UsageFailure("Antigravity CLI is not installed.")
-            }
-            return try await readCLI(executable: binary, environment: environment, now: now)
-        }
-        return try await readAuto(in: home, environment: environment, now: now)
-    }
-
-    private static func readAuto(in home: URL, environment: [String: String], now: Date) async throws -> T3Limits {
-        var cliError: Error?
-        if let binary = executable(in: home) {
+        var failure: UsageFailure?
+        if let binary = executable(in: home, binaryPath: binaryPath) {
             do { return try await readCLI(executable: binary, environment: environment, now: now) }
-            catch { cliError = error }
+            catch let error as UsageFailure { failure = error }
         }
-        let files = databases(in: home)
-        guard !files.isEmpty else {
-            throw cliError ?? UsageFailure("Open Antigravity or sign in with agy to load model limits.")
-        }
+        // Never substitute a different account's local IDE data for an isolated CLI environment.
+        let files = environment.isEmpty ? databases(in: home) : []
+        guard !files.isEmpty else { throw failure ?? UsageFailure("Antigravity CLI is not installed.") }
         do { return try await read(databases: files, now: now) }
         catch {
-            guard cliError == nil else {
-                throw UsageFailure("Sign in to Antigravity (agy) or open Antigravity IDE, then refresh Allot.")
-            }
+            if let failure { throw failure }
             throw error
         }
     }
 
     static func readCLI(executable: String, environment: [String: String] = [:], now: Date = Date()) async throws -> T3Limits {
+        // Older releases lack this subcommand. Never pass "usage" as a prompt.
+        guard let help = try? await Command.run(executable, ["--help"], environment: environment,
+                                                includeStandardError: true, timeout: 5),
+              String(decoding: help, as: UTF8.self).split(separator: "\n").contains(where: {
+                  $0.split(whereSeparator: { $0.isWhitespace }).first == "usage"
+              }) else {
+            throw UsageFailure("Update agy to a version that supports usage --json.")
+        }
         let data: Data
         do {
             data = try await Command.run(executable, ["usage", "--json"], environment: environment, timeout: 20)
         } catch {
-            throw UsageFailure("Sign in to Antigravity (agy) to load model limits.")
+            throw UsageFailure("Could not load Antigravity limits. Check your connection and agy sign-in.")
         }
-        let windows = try parseCLI(data)
+        let windows = try parseCLI(data).filter { window in
+            guard let reset = T3Date.parse(window.resetsAt) else { return true }
+            return reset > now
+        }
         guard !windows.isEmpty else {
             throw UsageFailure("Antigravity CLI reported no subscription limits.")
         }
@@ -222,6 +220,7 @@ enum Antigravity {
               let timestamp = quota.bytes[2]?.first, let seconds = (try? Proto(timestamp))?.integers[1],
               Double(seconds) > now.timeIntervalSince1970, seconds < 253402300800 else { return nil }
         // In proto3, remaining_fraction == 0.0 (exhausted) is omitted on the wire while reset_time remains present.
+        guard !quota.fixed64.contains(1), quota.integers[1] == nil, quota.bytes[1] == nil else { return nil }
         let remaining = quota.floats[1] ?? 0
         guard remaining.isFinite, (0...1).contains(remaining) else { return nil }
         return (remaining, seconds)
@@ -231,6 +230,7 @@ enum Antigravity {
     private struct Proto {
         var bytes: [Int: [Data]] = [:]
         var floats: [Int: Float] = [:]
+        var fixed64 = Set<Int>()
         var integers: [Int: UInt64] = [:]
 
         init(_ data: Data) throws {
@@ -253,6 +253,7 @@ enum Antigravity {
                 case 0: integers[key] = try varint()
                 case 1:
                     guard input.count >= 8 else { throw invalid }
+                    fixed64.insert(key)
                     input = input.dropFirst(8)
                 case 2:
                     guard let length = Int(exactly: try varint()), length <= input.count else { throw invalid }

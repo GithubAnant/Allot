@@ -25,7 +25,9 @@ struct T3Source: Sendable {
                     guard binary.isEmpty ? Command.executable(provider.rawValue) != nil :
                             FileManager.default.isExecutableFile(atPath: binary) else { continue }
                 case .antigravity:
-                    guard Antigravity.isAvailable(in: homeDirectory, binaryPath: config["binaryPath"]) else { continue }
+                    if let path = config["profilePath"] {
+                        guard FileManager.default.fileExists(atPath: path) else { continue }
+                    } else if !Antigravity.isAvailable(in: homeDirectory, binaryPath: config["binaryPath"]) { continue }
                 case .cursor where !FileManager.default.fileExists(atPath: cursorKeyURL(instance: id).path):
                     // Discover Cursor under its own ID below. Never reuse another profile's cached limits.
                     continue
@@ -42,7 +44,9 @@ struct T3Source: Sendable {
             result.append(T3Account(id: id, provider: provider, name: value["displayName"] as? String ?? provider.label, home: home, environment: environment, environmentUnavailable: unavailable, configuration: config))
         }
         for (provider, executable) in [(T3Provider.codex, "codex"), (.claude, "claude"), (.grok, "grok")] {
-            if !instances.values.contains(where: { $0["driver"] as? String == provider.driver }), Command.executable(executable) != nil {
+            if homeDirectory.standardizedFileURL == FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL,
+               !instances.values.contains(where: { $0["driver"] as? String == provider.driver }),
+               Command.executable(executable) != nil {
                 result.append(T3Account(id: provider.driver, provider: provider, name: provider.label))
             }
         }

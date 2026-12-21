@@ -90,6 +90,7 @@ final class AdditionalProviderTests: XCTestCase {
         let agy = binDir.appendingPathComponent("agy")
         let script = #"""
         #!/bin/sh
+        if [ "$1" = "--help" ]; then echo "  usage    Show account quota usage" >&2; exit 0; fi
         if [ "$FAIL_AGY" = "1" ]; then exit 1; fi
         if [ "$1" = "usage" ] && [ "$2" = "--json" ]; then
           printf '{"status":"SUCCESS","num_turns":0,"command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-5h","window":"5h","remaining_fraction":0.6,"reset_time":"2099-01-01T00:00:00Z"}]}]}}}\n'
@@ -109,6 +110,10 @@ final class AdditionalProviderTests: XCTestCase {
         let live = try await T3LimitReader(source: source).fetch(account)
         XCTAssertEqual(live.limits.windows.map(\.id), ["gemini-5h"])
         XCTAssertEqual(live.limits.windows.first?.usedPercent, 40)
+        do {
+            _ = try await Antigravity.readCLI(executable: agy.path, now: .distantFuture)
+            XCTFail("Expired CLI windows must not be displayed")
+        } catch { XCTAssertTrue(error is UsageFailure) }
 
         var failingAccount = account
         failingAccount.environment["FAIL_AGY"] = "1"
@@ -132,9 +137,20 @@ final class AdditionalProviderTests: XCTestCase {
         let sql = "CREATE TABLE ItemTable (key TEXT UNIQUE, value BLOB); INSERT INTO ItemTable VALUES ('antigravityUnifiedStateSync.userStatus', '\(record.base64EncodedString())');"
         _ = try await Command.run("/usr/bin/sqlite3", [db.path, sql])
 
-        let fallback = try await T3LimitReader(source: source).fetch(failingAccount)
-        XCTAssertEqual(fallback.limits.windows.first?.label, "Gemini Fallback")
-        XCTAssertEqual(fallback.limits.windows.first?.usedPercent, 50)
+        let fallback = try await Antigravity.read(in: root, binaryPath: "/usr/bin/false")
+        XCTAssertEqual(fallback.windows.first?.label, "Gemini Fallback")
+        XCTAssertEqual(fallback.windows.first?.usedPercent, 50)
+
+        do {
+            _ = try await T3LimitReader(source: source).fetch(failingAccount)
+            XCTFail("An isolated CLI account must not reuse the default IDE profile")
+        } catch { XCTAssertTrue(error is UsageFailure) }
+        let old = binDir.appendingPathComponent("old-agy")
+        try "#!/bin/sh\n[ \"$1\" = --help ] && echo --json-schema && exit 0\ntouch \"$0.invoked\"\n".write(to: old, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: old.path)
+        let oldFallback = try await Antigravity.read(in: root, binaryPath: old.path)
+        XCTAssertEqual(oldFallback.windows.first?.label, "Gemini Fallback")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path + ".invoked"))
 
         // An explicit profilePath reads only that database without invoking agy.
         var profileAccount = account
@@ -142,8 +158,11 @@ final class AdditionalProviderTests: XCTestCase {
         let profileResult = try await T3LimitReader(source: source).fetch(profileAccount)
         XCTAssertEqual(profileResult.limits.windows.first?.label, "Gemini Fallback")
 
+        XCTAssertEqual(source.accounts().map(\.provider), [.antigravity])
         // T3Store.refresh() awaits pool aggregation so pools are ready immediately on return.
-        let store = await MainActor.run { T3Store(source: source) }
+        let suite = UUID().uuidString
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let store = await MainActor.run { T3Store(source: source, defaults: UserDefaults(suiteName: suite)!) }
         await store.refresh()
         let diag = await MainActor.run {
             "accounts=\(store.accounts.map(\.id)) limits=\(Array(store.limitAccounts.keys)) errors=\(store.errors) pools=\(store.pools.map(\.driver)) summaryError=\(String(describing: store.summaryError))"
