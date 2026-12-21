@@ -7,8 +7,8 @@
   container:demo-desktop / inline-size;
   overflow:clip;
   border-radius:30px;
-  /* Sahara Dunes at Sundown — Terry Granger, https://unsplash.com/photos/UQ5Mw6ijNC4 */
-  background:#071b2a url("/dunes.webp") 35% center / cover no-repeat;
+  /* Alpine Gold — https://unsplash.com/photos/JV78PVf3gGI */
+  background:#547aaa url("/alpine-gold.webp") center / cover no-repeat;
 }
 .stage {
   --anchor:31.75cqw;
