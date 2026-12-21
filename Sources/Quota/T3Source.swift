@@ -10,7 +10,7 @@ struct T3Source: Sendable {
         guard let data = try? Data(contentsOf: directory.appendingPathComponent("settings.json")), let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
         return object
     }
-    func accounts() -> [T3Account] {
+    func accounts(hidden: Bool = false) -> [T3Account] {
         let settings = settings()
         let instances = settings["providerInstances"] as? [String: [String: Any]] ?? [:]
         var result: [T3Account] = []
@@ -44,8 +44,9 @@ struct T3Source: Sendable {
         }
         if let document = try? localAccounts.load() {
             result += document.accounts.map { localAccounts.account($0) }
-            result.removeAll { document.hidden.contains($0.id) }
-        }
+            if hidden { result += (document.removed ?? []).map { localAccounts.account($0) } }
+            result.removeAll { document.hidden.contains($0.id) != hidden }
+        } else if hidden { return [] }
         return result
     }
     func cursorKey(instance: String) throws -> String {
@@ -147,7 +148,9 @@ struct T3LimitReader: Sendable {
             }
             let body = try await T3HTTP.json(URL(string: "https://api2.cursor.sh/aiserver.v1.DashboardService/GetCurrentPeriodUsage")!, token: access, post: true)
             limits = try Self.cursor(body)
-        case .antigravity: limits = try await Antigravity.read(in: source.homeDirectory)
+        case .antigravity:
+            let files = account.configuration["profilePath"].map { [URL(fileURLWithPath: $0)] } ?? Antigravity.databases(in: source.homeDirectory)
+            limits = try await Antigravity.read(databases: files)
         case .opencode: limits = try await openCode(account)
         default: throw UsageFailure("This account has no subscription limits.")
         }
@@ -217,7 +220,7 @@ struct T3LimitReader: Sendable {
     }
     private func openCode(_ account: T3Account) async throws -> T3Limits {
         if let endpoint = account.configuration["serverUrl"], !endpoint.isEmpty { throw UsageFailure("OpenCode Go could not read usage.") }
-        let base = source.homeDirectory.appendingPathComponent(".local/share/opencode")
+        let base = account.configuration["profilePath"].map { URL(fileURLWithPath: $0) } ?? source.homeDirectory.appendingPathComponent(".local/share/opencode")
         var keys: [String] = []
         if let data = try? Data(contentsOf: base.appendingPathComponent("auth.json")),
            let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {

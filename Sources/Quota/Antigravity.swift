@@ -9,7 +9,11 @@ enum Antigravity {
     }
 
     static func read(in home: URL, now: Date = Date()) async throws -> T3Limits {
-        for database in databases(in: home) {
+        try await read(databases: databases(in: home), now: now)
+    }
+
+    static func read(databases: [URL], now: Date = Date()) async throws -> T3Limits {
+        for database in databases {
             let query = "SELECT value FROM ItemTable WHERE key='antigravityUnifiedStateSync.userStatus' AND length(value)<1000000 LIMIT 1"
             guard let data = try? await Command.run("/usr/bin/sqlite3", ["-readonly", database.path, query]),
                   let record = Data(base64Encoded: data, options: .ignoreUnknownCharacters),

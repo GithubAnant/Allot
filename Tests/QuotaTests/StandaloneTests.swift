@@ -64,6 +64,12 @@ final class StandaloneTests: XCTestCase {
         XCTAssertFalse(source.accounts().contains { $0.id == first.id })
         XCTAssertTrue(FileManager.default.fileExists(atPath: first.home!))
         XCTAssertEqual(try local.load().accounts.count, 5)
+        XCTAssertEqual(source.accounts(hidden: true).map(\.id), [first.id])
+        try local.restore(first.id)
+        XCTAssertEqual(source.accounts().first { $0.id == first.id }?.home, first.home)
+        XCTAssertTrue(source.accounts(hidden: true).isEmpty)
+        _ = try local.prepare(provider: .claude, name: "Pending")
+        XCTAssertEqual(try local.load().accounts.count, 6)
     }
     func testCursorSafeStorageDecryptionAndUnknownFormats() throws {
         let hex = "763130acad4e51485fdc0aebc576149c0b4d2b8201ae3d0e8cb3486ac54fd73c1eefb8"

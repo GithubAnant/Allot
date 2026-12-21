@@ -144,10 +144,57 @@ final class T3Store {
         rebuildPools()
         switchRange()
     }
-    func addAccount(provider: T3Provider, name: String) throws -> T3Account {
-        let account = try source.localAccounts.add(provider: provider, name: name)
+    func hiddenAccounts() -> [T3Account] { source.accounts(hidden: true) }
+
+    func reconnect(_ account: T3Account) async throws {
+        try source.localAccounts.restore(account.id)
         accounts = source.accounts()
-        return account
+        try await updateAccount(account)
+    }
+
+    func updateAccount(_ account: T3Account) async throws {
+        do {
+            let result = try await T3LimitReader(source: source).fetch(account)
+            guard accounts.contains(where: { $0.id == account.id }) else { return }
+            limitAccounts[account.id] = result
+            errors[account.id] = nil
+            rebuildPools()
+        } catch {
+            errors[account.id] = (error as? UsageFailure)?.message ?? error.localizedDescription
+            throw error
+        }
+    }
+
+    func connect(_ provider: T3Provider, name: String, path: String) async throws {
+        guard !name.isEmpty, name.count <= 80 else { throw UsageFailure(L.text("Enter an account name.")) }
+        let local = source.localAccounts
+        let draft: LocalAccount
+        if [.claude, .codex].contains(provider) {
+            draft = try local.prepare(provider: provider, name: name)
+            try await LocalAccounts.signIn(local.account(draft))
+        } else {
+            let root = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).resolvingSymlinksInPath()
+            let file = provider == .opencode ? root : root.appendingPathComponent("User/globalStorage/state.vscdb")
+            let defaults = [source.cursorDatabase, source.homeDirectory.appendingPathComponent(".local/share/opencode")] + Antigravity.databases(in: source.homeDirectory)
+            guard !defaults.contains(where: { $0.resolvingSymlinksInPath().path == file.path }) else {
+                throw UsageFailure("Default profile. Use the account list to reconnect it.")
+            }
+            guard !path.isEmpty, FileManager.default.fileExists(atPath: file.path) else {
+                throw UsageFailure("Choose a signed-in profile folder.")
+            }
+            draft = LocalAccount(id: UUID(), provider: provider, name: name, profile: file.path)
+            let candidate = local.account(draft)
+            if provider == .cursor { try await LocalAccounts.signIn(candidate) }
+            let snapshot = try await T3LimitReader(source: source).fetch(candidate)
+            _ = try local.commit(draft)
+            accounts = source.accounts()
+            limitAccounts[candidate.id] = snapshot
+            rebuildPools()
+            return
+        }
+        let account = try local.commit(draft)
+        accounts = source.accounts()
+        try await updateAccount(account)
     }
     func removeAccount(_ account: T3Account) throws {
         try source.localAccounts.remove(account)
