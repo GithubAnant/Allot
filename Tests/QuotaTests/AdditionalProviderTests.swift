@@ -145,8 +145,11 @@ final class AdditionalProviderTests: XCTestCase {
         // T3Store.refresh() awaits pool aggregation so pools are ready immediately on return.
         let store = await MainActor.run { T3Store(source: source) }
         await store.refresh()
+        let diag = await MainActor.run {
+            "accounts=\(store.accounts.map(\.id)) limits=\(Array(store.limitAccounts.keys)) errors=\(store.errors) pools=\(store.pools.map(\.driver)) summaryError=\(String(describing: store.summaryError))"
+        }
         let poolDrivers = await MainActor.run { store.pools.map(\.driver) }
-        XCTAssertEqual(poolDrivers, ["antigravity"])
+        XCTAssertEqual(poolDrivers, ["antigravity"], diag)
     }
     func testOpenCodeHistory() throws {
         let engine = try T3Engine()
