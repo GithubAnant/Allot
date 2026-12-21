@@ -39,7 +39,6 @@ export default function Home() {
             </strong>{word.slice(name.length)}</> : word}{" "}
           </span>;
         })}</p>
-        <a className="cta" href="#product">Try the preview <span aria-hidden="true">↑</span></a>
       </section>
     </ScrollScene>
     <Faq/>
